@@ -1,0 +1,234 @@
+import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { soundEngine } from "../lib/sound";
+import {
+  FlamePixelIcon,
+  SparklePixelIcon,
+  TsukiMoonIcon,
+} from "./PixelArt";
+
+type IntroStage = "splash" | "confirm" | "reaction";
+type ConfirmChoice = "sure" | "no_thanks";
+
+interface IntroSequenceProps {
+  onComplete: () => void;
+}
+
+const TITLE_WORDS = [
+  { text: "BLAME", colorClass: "text-[#fffdf5]", baseDelay: 120 },
+  { text: "TSUKI", colorClass: "text-[#c8ff2e]", baseDelay: 420 },
+];
+
+export function IntroSequence({ onComplete }: IntroSequenceProps) {
+  const [stage, setStage] = useState<IntroStage>("splash");
+  const [choice, setChoice] = useState<ConfirmChoice | null>(null);
+
+  useEffect(() => {
+    if (stage !== "reaction") return;
+    const timer = window.setTimeout(() => {
+      onComplete();
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [stage, onComplete]);
+
+  const handleContinue = () => {
+    soundEngine.unlockAndResume();
+    soundEngine.playMysticalClick("sparkle");
+    window.setTimeout(() => {
+      soundEngine.playDramaticSting();
+    }, 110);
+    setStage("confirm");
+  };
+
+  const handleChoice = (picked: ConfirmChoice) => {
+    soundEngine.unlockAndResume();
+    if (picked === "no_thanks") {
+      soundEngine.playVineBoom();
+    } else {
+      soundEngine.playCheekyChuckle();
+    }
+    setChoice(picked);
+    setStage("reaction");
+  };
+
+  if (stage === "splash") {
+    return (
+      <section
+        aria-label="Blame Tsuki Intro"
+        className="relative z-10 w-full max-w-2xl px-4 py-8 flex flex-col items-center text-center"
+      >
+        {/* Kinetic Moon Emblem + Orbiting Neon Rings */}
+        <div className="relative flex items-center justify-center mb-7">
+          <div
+            aria-hidden="true"
+            className="absolute h-36 w-36 rounded-full border-2 border-dashed border-[#ff4fd8]/55 animate-intro-spin"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute h-48 w-48 rounded-full border border-[#38f9ff]/30 animate-intro-spin-reverse"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute h-28 w-28 rounded-full border-2 border-[#c8ff2e]/60 animate-burst-ring"
+          />
+          <SparklePixelIcon
+            size={18}
+            color="#ffe45e"
+            className="absolute -top-6 -right-8 animate-pixel-twinkle"
+          />
+          <SparklePixelIcon
+            size={14}
+            color="#38f9ff"
+            className="absolute -bottom-5 -left-9 animate-pixel-twinkle"
+          />
+
+          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl glass-card border-white/30 shadow-[0_0_48px_rgba(200,255,46,0.24),inset_0_1px_0_rgba(255,255,255,0.45)] animate-float-bouncy">
+            <TsukiMoonIcon size={58} />
+          </div>
+        </div>
+
+        {/* Staggered Kinetic Wordmark: BLAME TSUKI */}
+        <h1
+          aria-label="Blame Tsuki"
+          className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-1 font-arcade text-[46px] sm:text-[68px] font-extrabold uppercase tracking-wider leading-none select-none"
+        >
+          {TITLE_WORDS.map((word) => (
+            <span key={word.text} className="inline-flex">
+              {word.text.split("").map((char, idx) => (
+                <span
+                  key={`${word.text}-${idx}`}
+                  style={{ animationDelay: `${word.baseDelay + idx * 65}ms` }}
+                  className={`inline-block animate-intro-letter ${word.colorClass} drop-shadow-[0_6px_24px_rgba(255,79,216,0.48)]`}
+                >
+                  {char}
+                </span>
+              ))}
+            </span>
+          ))}
+        </h1>
+
+        {/* Neon Divider Bar */}
+        <div
+          aria-hidden="true"
+          style={{ animationDelay: "780ms" }}
+          className="mt-5 h-1.5 w-36 rounded-full bg-gradient-to-r from-[#ff4fd8] via-[#ffe45e] to-[#38f9ff] animate-intro-fade-up"
+        />
+
+        {/* Accompanying Message */}
+        <p
+          style={{ animationDelay: "920ms" }}
+          className="mt-6 max-w-lg font-display text-[18px] sm:text-[21px] font-bold text-[#efeaff] leading-snug text-balance animate-intro-fade-up"
+        >
+          Tsuki built this for you so that she doesnt have to keep reading your
+          birth charts{" "}
+          <span className="text-[#ffe45e]">(she is getting old)</span>
+        </p>
+
+        {/* Floating Continue Button */}
+        <div
+          style={{ animationDelay: "1250ms" }}
+          className="mt-9 animate-intro-fade-up"
+        >
+          <button
+            id="intro-continue-btn"
+            type="button"
+            data-sfx="custom"
+            onClick={handleContinue}
+            className="pixel-btn-lime animate-float-bouncy inline-flex items-center gap-2.5 rounded-2xl px-8 py-3.5 font-arcade text-sm sm:text-base font-bold uppercase tracking-wider cursor-pointer"
+          >
+            <span>continue</span>
+            <ArrowRight className="h-4 w-4 stroke-[3]" />
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (stage === "confirm") {
+    return (
+      <section
+        aria-label="Cosmic Warning Confirmation"
+        className="relative z-10 w-[480px] max-w-[calc(100vw-24px)] rounded-[28px] widget-card p-6 sm:p-8 text-center space-y-6 animate-pop-in"
+      >
+        <div className="flex flex-col items-center gap-3">
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl glass-tint-pink animate-float-bouncy">
+            <FlamePixelIcon size={34} />
+          </div>
+          <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#ffe45e]">
+            ⚠ LAST CHANCE
+          </span>
+        </div>
+
+        <h2 className="font-display text-[25px] sm:text-[29px] font-extrabold tracking-tight text-white leading-[1.2] text-balance">
+          are you sure? you may hear things you dont want to hear.
+        </h2>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 pt-1">
+          <button
+            id="intro-sure-btn"
+            type="button"
+            data-sfx="custom"
+            onClick={() => handleChoice("sure")}
+            className="pixel-btn-lime flex-1 rounded-2xl px-5 py-3 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wide cursor-pointer"
+          >
+            yes im sure
+          </button>
+
+          <button
+            id="intro-no-thanks-btn"
+            type="button"
+            data-sfx="custom"
+            onClick={() => handleChoice("no_thanks")}
+            className="pixel-btn-pink flex-1 rounded-2xl px-5 py-3 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wide cursor-pointer"
+          >
+            uhm no thanks
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const isNoThanks = choice === "no_thanks";
+
+  return (
+    <section
+      aria-live="assertive"
+      className="relative z-10 w-[460px] max-w-[calc(100vw-24px)] rounded-[28px] widget-card p-7 sm:p-9 text-center space-y-5 animate-pop-in"
+    >
+      <div className="relative mx-auto flex h-18 w-18 items-center justify-center">
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 rounded-full border-2 animate-burst-ring ${
+            isNoThanks ? "border-[#ff4fd8]" : "border-[#c8ff2e]"
+          }`}
+        />
+        <div
+          className={`relative flex h-16 w-16 items-center justify-center rounded-2xl ${
+            isNoThanks ? "glass-tint-pink" : "glass-tint-lime"
+          }`}
+        >
+          <TsukiMoonIcon size={40} />
+        </div>
+      </div>
+
+      <h2
+        className={`animate-reaction-stamp font-display text-[32px] sm:text-[38px] font-extrabold tracking-tight leading-tight ${
+          isNoThanks ? "text-[#ff7be2]" : "text-[#c8ff2e]"
+        }`}
+      >
+        {isNoThanks ? "Tsuki doesnt care" : "ok if you say so lol"}
+      </h2>
+
+      {/* Snappy transition bar leading straight into birth details */}
+      <div className="mx-auto w-44 h-2 rounded-full bg-white/10 border border-white/15 overflow-hidden">
+        <div
+          className={`h-full w-full animate-intro-bar ${
+            isNoThanks
+              ? "bg-gradient-to-r from-[#ff4fd8] to-[#ffe45e]"
+              : "bg-gradient-to-r from-[#c8ff2e] to-[#38f9ff]"
+          }`}
+        />
+      </div>
+    </section>
+  );
+}

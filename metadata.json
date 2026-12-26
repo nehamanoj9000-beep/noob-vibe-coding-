@@ -1,0 +1,6 @@
+{
+  "name": "BLAME TSUKI",
+  "description": "Pixel astrology roast and Cosmic 8-Ball widget powered by your Sun, Moon, and Rising signs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
