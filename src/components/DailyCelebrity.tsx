@@ -158,7 +158,7 @@ export function DailyCelebrity({ profile, cacheVersion }: DailyCelebrityProps) {
             {shortDate} ✦ REAL OR FICTIONAL MATCH
           </span>
         </div>
-        <h2 className="font-display text-[28px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+        <h2 className="font-display text-[24px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
           Icon Twin of the Day
         </h2>
       </div>
@@ -191,21 +191,21 @@ export function DailyCelebrity({ profile, cacheVersion }: DailyCelebrityProps) {
           {/* Liquid Glass Portrait & Vibe Match Card */}
           <div className="lg:col-span-5 animate-stagger-1">
             <div className="h-full relative overflow-hidden rounded-[28px] glass-card border-[#ff4fd8]/35 holo-sheen pixel-card-hover flex flex-col">
-              <div className="flex items-center justify-between gap-2 px-5 py-3.5 bg-white/[0.05] border-b border-white/12">
-                <div className="flex items-center gap-2 min-w-0 font-arcade text-xs font-bold uppercase">
+              <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 sm:py-3.5 bg-white/[0.05] border-b border-white/12">
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 font-arcade text-[11px] sm:text-xs font-bold uppercase">
                   <span
-                    className={
+                    className={`shrink-0 ${
                       isFictional ? "text-[#ff7be2]" : "text-[#38f9ff]"
-                    }
+                    }`}
                   >
                     {isFictional ? "Fictional" : "Real"}
                   </span>
-                  <span className="text-white/30">·</span>
+                  <span className="text-white/30 shrink-0">·</span>
                   <span className="text-[#c8ff2e] truncate">
                     {entry.celebrity.category}
                   </span>
                 </div>
-                <span className="font-mono text-xs sm:text-[13px] font-bold text-[#ffe45e] tabular-nums shrink-0">
+                <span className="font-mono text-[11px] sm:text-[13px] font-bold text-[#ffe45e] tabular-nums shrink-0 whitespace-nowrap">
                   {entry.celebrity.vibe_match_percent}% MATCH
                 </span>
               </div>
@@ -231,8 +231,8 @@ export function DailyCelebrity({ profile, cacheVersion }: DailyCelebrityProps) {
                 )}
               </div>
 
-              <div className="p-5 bg-white/[0.06] border-t border-white/12 space-y-1">
-                <h3 className="font-display text-[24px] sm:text-[26px] font-extrabold text-white leading-tight">
+              <div className="p-4 sm:p-5 bg-white/[0.06] border-t border-white/12 space-y-1">
+                <h3 className="font-display text-[22px] sm:text-[26px] font-extrabold text-white leading-tight">
                   {entry.celebrity.name}
                 </h3>
                 <p className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#38f9ff]">
@@ -249,7 +249,7 @@ export function DailyCelebrity({ profile, cacheVersion }: DailyCelebrityProps) {
 
           {/* Match Breakdown + Motto + Practical Advice */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-5">
-            <div className="animate-stagger-2 flex-1 rounded-[28px] glass-card border-[#ffe45e]/30 p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div className="animate-stagger-2 flex-1 rounded-[28px] glass-card border-[#ffe45e]/30 p-5 sm:p-8 flex flex-col justify-between gap-5">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#ff7be2]">
@@ -261,25 +261,25 @@ export function DailyCelebrity({ profile, cacheVersion }: DailyCelebrityProps) {
                   <SparklePixelIcon
                     size={16}
                     color="#ffe45e"
-                    className="animate-pixel-twinkle"
+                    className="shrink-0 animate-pixel-twinkle"
                   />
                 </div>
 
-                <blockquote className="font-display text-[25px] sm:text-[30px] lg:text-[34px] font-extrabold text-white leading-[1.18] text-balance">
+                <blockquote className="font-display text-[23px] sm:text-[30px] lg:text-[34px] font-extrabold text-white leading-[1.18] text-balance">
                   “{entry.celebrity.iconic_energy_quote}”
                 </blockquote>
               </div>
 
-              <p className="text-[16px] sm:text-[17px] font-medium text-[#eee7ff] leading-[1.68] pt-4 border-t border-white/12">
+              <p className="text-[15.5px] sm:text-[17px] font-medium text-[#eee7ff] leading-[1.68] pt-4 border-t border-white/12">
                 {entry.celebrity.why_they_match}
               </p>
             </div>
 
-            <div className="animate-stagger-3 rounded-[28px] glass-tint-lime p-6 sm:p-7 space-y-2.5 pixel-card-hover">
+            <div className="animate-stagger-3 rounded-[28px] glass-tint-lime p-5 sm:p-7 space-y-2.5 pixel-card-hover">
               <span className="block font-arcade text-xs font-bold uppercase tracking-wider text-[#c8ff2e]">
                 ✓ REAL-WORLD TAKEAWAY
               </span>
-              <p className="text-[16px] sm:text-[17px] font-semibold text-[#f6ffe8] leading-relaxed">
+              <p className="text-[15.5px] sm:text-[17px] font-semibold text-[#f6ffe8] leading-relaxed">
                 {entry.celebrity.practical_takeaway}
               </p>
             </div>

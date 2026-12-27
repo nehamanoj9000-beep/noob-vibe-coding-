@@ -1017,6 +1017,40 @@ class TsukiSoundEngine {
       gain: 0.13,
     });
   }
+
+  /** Crisp magical chime when a daily streak part drops or a goofy icon is picked */
+  public playStreakSparkle() {
+    const ctx = this.prepareSfx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [659.25, 880, 1046.5, 1318.51, 1760];
+    notes.forEach((freq, i) => {
+      this.scheduleTone(ctx, {
+        freq,
+        start: now + i * 0.045,
+        duration: 0.24,
+        type: i % 2 === 0 ? "triangle" : "sine",
+        gain: 0.11,
+      });
+    });
+  }
+
+  /** Celebratory RPG level-up chord when a weekly object is completed */
+  public playObjectBuiltFanfare() {
+    const ctx = this.prepareSfx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const seq = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
+    seq.forEach((freq, i) => {
+      this.scheduleTone(ctx, {
+        freq,
+        start: now + i * 0.055,
+        duration: 0.36,
+        type: "triangle",
+        gain: 0.12,
+      });
+    });
+  }
 }
 
 export const soundEngine = new TsukiSoundEngine();

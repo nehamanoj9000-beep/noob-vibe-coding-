@@ -231,7 +231,7 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
             COSMIC 8-BALL ✦ UNFILTERED VERDICT
           </span>
         </div>
-        <h2 className="font-display text-[28px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+        <h2 className="font-display text-[24px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
           Ask the Void Something Reckless
         </h2>
       </div>
@@ -241,7 +241,7 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
         <div className="lg:col-span-6 space-y-5 animate-stagger-1">
           <form
             onSubmit={handleSubmit}
-            className="rounded-[28px] glass-card p-5 sm:p-7 space-y-4"
+            className="rounded-[28px] glass-card p-4 sm:p-7 space-y-4"
           >
             <label
               htmlFor="eightball-question-input"
@@ -249,7 +249,7 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
             >
               YOUR QUESTIONABLE DECISION
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <input
                 id="eightball-question-input"
                 type="text"
@@ -259,21 +259,21 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
                 disabled={isShaking}
                 maxLength={180}
                 aria-label="Ask Tsuki a question"
-                className="pixel-input min-w-0 flex-1 rounded-2xl px-4 py-3.5 text-[15px] font-semibold text-white placeholder:font-medium placeholder:text-[#988ac4] disabled:opacity-60"
+                className="pixel-input min-w-0 min-h-[48px] flex-1 rounded-2xl px-3.5 sm:px-4 py-3 text-[15px] font-semibold text-white placeholder:font-medium placeholder:text-[#988ac4] disabled:opacity-60"
               />
               <button
                 id="ask-tsuki-btn"
                 type="submit"
                 data-sfx="custom"
                 disabled={isShaking}
-                className="pixel-btn-cyan shrink-0 rounded-2xl px-5 py-3.5 font-arcade text-xs sm:text-[13px] font-bold uppercase cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                className="pixel-btn-cyan shrink-0 min-h-[48px] rounded-2xl px-4 sm:px-5 py-3 font-arcade text-xs sm:text-[13px] font-bold uppercase cursor-pointer disabled:opacity-60 whitespace-nowrap"
               >
                 Shake
               </button>
             </div>
 
             <div className="pt-1">
-              <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <p className="font-arcade text-xs font-bold uppercase text-[#b8a9e6]">
                   OR TAP A QUICK PROMPT:
                 </p>
@@ -300,7 +300,7 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
                     data-sfx="custom"
                     disabled={isShaking}
                     onClick={() => handleQuickPromptClick(slotIdx, item.text)}
-                    className={`rounded-2xl glass-sub px-3.5 py-3 text-left text-[13.5px] font-semibold text-[#ede6ff] hover:text-white hover:bg-white/[0.1] transition-all cursor-pointer disabled:opacity-50 pixel-card-hover ${
+                    className={`min-h-[44px] rounded-2xl glass-sub px-3.5 py-3 text-left text-[13.5px] font-semibold text-[#ede6ff] hover:text-white hover:bg-white/[0.1] transition-all cursor-pointer disabled:opacity-50 pixel-card-hover ${
                       item.gen > 0 ? "animate-pop-in" : ""
                     } ${
                       item.tierIndex >= 4
@@ -355,17 +355,17 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
 
         {/* Right: Animated Kinetic Pixel 8-Ball Stage + Verdict */}
         <div className="lg:col-span-6 space-y-5 animate-stagger-2">
-          <div className="relative rounded-[28px] glass-card py-10 sm:py-12 px-6 flex flex-col items-center justify-center overflow-hidden min-h-[290px] sm:min-h-[320px]">
+          <div className="relative rounded-[28px] glass-card py-8 sm:py-12 px-5 sm:px-6 flex flex-col items-center justify-center overflow-hidden min-h-[260px] sm:min-h-[320px]">
             {/* Rotating Cosmic Orbit Rings Behind the 8-Ball */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute h-56 w-56 sm:h-64 sm:w-64 rounded-full border-2 border-dashed transition-colors duration-500 animate-intro-spin ${
+              className={`pointer-events-none absolute h-48 w-48 sm:h-64 sm:w-64 rounded-full border-2 border-dashed transition-colors duration-500 animate-intro-spin ${
                 isShaking ? "border-[#c8ff2e]/80" : "border-[#38f9ff]/40"
               }`}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute h-72 w-72 sm:h-80 sm:w-80 rounded-full border border-[#ff4fd8]/30 animate-intro-spin-reverse"
+              className="pointer-events-none absolute h-60 w-60 sm:h-80 sm:w-80 rounded-full border border-[#ff4fd8]/30 animate-intro-spin-reverse"
             />
 
             {burstKey > 0 && verdictTheme && !isShaking && (

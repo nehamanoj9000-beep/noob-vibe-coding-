@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { soundEngine } from "../lib/sound";
+import { GoogleLogoIcon } from "./GoogleLogoIcon";
 import {
   FlamePixelIcon,
   SparklePixelIcon,
@@ -12,6 +13,8 @@ type ConfirmChoice = "sure" | "no_thanks";
 
 interface IntroSequenceProps {
   onComplete: () => void;
+  onQuickSignIn?: () => Promise<void>;
+  authError?: string | null;
 }
 
 const TITLE_WORDS = [
@@ -19,9 +22,14 @@ const TITLE_WORDS = [
   { text: "TSUKI", colorClass: "text-[#c8ff2e]", baseDelay: 420 },
 ];
 
-export function IntroSequence({ onComplete }: IntroSequenceProps) {
+export function IntroSequence({
+  onComplete,
+  onQuickSignIn,
+  authError,
+}: IntroSequenceProps) {
   const [stage, setStage] = useState<IntroStage>("splash");
   const [choice, setChoice] = useState<ConfirmChoice | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
 
   useEffect(() => {
     if (stage !== "reaction") return;
@@ -58,14 +66,14 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
         className="relative z-10 w-full max-w-2xl px-4 py-8 flex flex-col items-center text-center"
       >
         {/* Kinetic Moon Emblem + Orbiting Neon Rings */}
-        <div className="relative flex items-center justify-center mb-7">
+        <div className="relative flex items-center justify-center mb-6 sm:mb-7">
           <div
             aria-hidden="true"
-            className="absolute h-36 w-36 rounded-full border-2 border-dashed border-[#ff4fd8]/55 animate-intro-spin"
+            className="absolute h-32 w-32 sm:h-36 sm:w-36 rounded-full border-2 border-dashed border-[#ff4fd8]/55 animate-intro-spin"
           />
           <div
             aria-hidden="true"
-            className="absolute h-48 w-48 rounded-full border border-[#38f9ff]/30 animate-intro-spin-reverse"
+            className="absolute h-44 w-44 sm:h-48 sm:w-48 rounded-full border border-[#38f9ff]/30 animate-intro-spin-reverse"
           />
           <div
             aria-hidden="true"
@@ -74,12 +82,12 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
           <SparklePixelIcon
             size={18}
             color="#ffe45e"
-            className="absolute -top-6 -right-8 animate-pixel-twinkle"
+            className="absolute -top-6 -right-7 sm:-right-8 animate-pixel-twinkle"
           />
           <SparklePixelIcon
             size={14}
             color="#38f9ff"
-            className="absolute -bottom-5 -left-9 animate-pixel-twinkle"
+            className="absolute -bottom-5 -left-7 sm:-left-9 animate-pixel-twinkle"
           />
 
           <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl glass-card border-white/30 shadow-[0_0_48px_rgba(200,255,46,0.24),inset_0_1px_0_rgba(255,255,255,0.45)] animate-float-bouncy">
@@ -90,7 +98,7 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
         {/* Staggered Kinetic Wordmark: BLAME TSUKI */}
         <h1
           aria-label="Blame Tsuki"
-          className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-1 font-arcade text-[46px] sm:text-[68px] font-extrabold uppercase tracking-wider leading-none select-none"
+          className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-6 gap-y-1 font-arcade text-[38px] min-[390px]:text-[46px] sm:text-[68px] font-extrabold uppercase tracking-wider leading-none select-none"
         >
           {TITLE_WORDS.map((word) => (
             <span key={word.text} className="inline-flex">
@@ -111,34 +119,72 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
         <div
           aria-hidden="true"
           style={{ animationDelay: "780ms" }}
-          className="mt-5 h-1.5 w-36 rounded-full bg-gradient-to-r from-[#ff4fd8] via-[#ffe45e] to-[#38f9ff] animate-intro-fade-up"
+          className="mt-5 h-1.5 w-32 sm:w-36 rounded-full bg-gradient-to-r from-[#ff4fd8] via-[#ffe45e] to-[#38f9ff] animate-intro-fade-up"
         />
 
         {/* Accompanying Message */}
         <p
           style={{ animationDelay: "920ms" }}
-          className="mt-6 max-w-lg font-display text-[18px] sm:text-[21px] font-bold text-[#efeaff] leading-snug text-balance animate-intro-fade-up"
+          className="mt-5 sm:mt-6 max-w-lg font-display text-[17px] sm:text-[21px] font-bold text-[#efeaff] leading-snug text-balance animate-intro-fade-up"
         >
           Tsuki built this for you so that she doesnt have to keep reading your
           birth charts{" "}
           <span className="text-[#ffe45e]">(she is getting old)</span>
         </p>
 
-        {/* Floating Continue Button */}
+        {/* Floating Continue Button + Returning User Sign-In */}
         <div
           style={{ animationDelay: "1250ms" }}
-          className="mt-9 animate-intro-fade-up"
+          className="mt-8 sm:mt-9 flex flex-col items-center gap-3.5 animate-intro-fade-up"
         >
           <button
             id="intro-continue-btn"
             type="button"
             data-sfx="custom"
             onClick={handleContinue}
-            className="pixel-btn-lime animate-float-bouncy inline-flex items-center gap-2.5 rounded-2xl px-8 py-3.5 font-arcade text-sm sm:text-base font-bold uppercase tracking-wider cursor-pointer"
+            className="pixel-btn-lime animate-float-bouncy inline-flex min-h-[48px] items-center gap-2.5 rounded-2xl px-8 py-3.5 font-arcade text-sm sm:text-base font-bold uppercase tracking-wider cursor-pointer"
           >
             <span>continue</span>
             <ArrowRight className="h-4 w-4 stroke-[3]" />
           </button>
+
+          {onQuickSignIn && (
+            <button
+              id="intro-signin-btn"
+              type="button"
+              disabled={signingIn}
+              onClick={async () => {
+                soundEngine.unlockAndResume();
+                setSigningIn(true);
+                try {
+                  await onQuickSignIn();
+                } finally {
+                  setSigningIn(false);
+                }
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-2xl glass-sub px-5 py-2.5 text-[13px] font-bold text-[#e9e0ff] hover:border-[#38f9ff]/60 hover:bg-white/[0.11] hover:text-white transition-all cursor-pointer disabled:opacity-60"
+            >
+              {signingIn ? (
+                <Loader2 className="h-4 w-4 animate-spin text-[#38f9ff]" />
+              ) : (
+                <GoogleLogoIcon className="h-4 w-4 shrink-0" />
+              )}
+              <span>
+                {signingIn
+                  ? "Signing in..."
+                  : "Already have an account? Sign in"}
+              </span>
+            </button>
+          )}
+
+          {authError && (
+            <p
+              role="alert"
+              className="max-w-sm rounded-xl bg-[#ff2a55]/18 border border-[#ff2a55]/70 px-3.5 py-2 text-xs font-bold text-[#ffb4c4]"
+            >
+              {authError}
+            </p>
+          )}
         </div>
       </section>
     );
@@ -159,7 +205,7 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
           </span>
         </div>
 
-        <h2 className="font-display text-[25px] sm:text-[29px] font-extrabold tracking-tight text-white leading-[1.2] text-balance">
+        <h2 className="font-display text-[22px] sm:text-[29px] font-extrabold tracking-tight text-white leading-[1.22] text-balance">
           are you sure? you may hear things you dont want to hear.
         </h2>
 
@@ -169,7 +215,7 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
             type="button"
             data-sfx="custom"
             onClick={() => handleChoice("sure")}
-            className="pixel-btn-lime flex-1 rounded-2xl px-5 py-3 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wide cursor-pointer"
+            className="pixel-btn-lime flex-1 min-h-[48px] rounded-2xl px-5 py-3 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wide cursor-pointer"
           >
             yes im sure
           </button>
@@ -179,7 +225,7 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
             type="button"
             data-sfx="custom"
             onClick={() => handleChoice("no_thanks")}
-            className="pixel-btn-pink flex-1 rounded-2xl px-5 py-3 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wide cursor-pointer"
+            className="pixel-btn-pink flex-1 min-h-[48px] rounded-2xl px-5 py-3 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wide cursor-pointer"
           >
             uhm no thanks
           </button>

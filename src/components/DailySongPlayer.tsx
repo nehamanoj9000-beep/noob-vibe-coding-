@@ -806,16 +806,16 @@ export function DailySongPlayer({
       {desktopDockContainer &&
         createPortal(desktopMiniPlayer, desktopDockContainer)}
 
-      {/* Mobile: Compact interactive bottom-left glass dock */}
+      {/* Mobile: Compact interactive bottom-left glass dock (safe-area aware) */}
       {!isExpanded && (
-        <div className="md:hidden fixed bottom-[72px] left-3 z-40 flex items-center gap-2 rounded-2xl glass-card-strong border-[#c8ff2e]/50 pl-2 pr-2 py-1.5 max-w-[calc(100vw-24px)]">
+        <div className="md:hidden fixed mobile-mini-player-pos z-40 flex items-center gap-2 rounded-2xl glass-card-strong border-[#c8ff2e]/50 pl-2 pr-2 py-1.5">
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
             aria-label="Open Daily Song details"
-            className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
+            className="flex min-h-[40px] items-center gap-2 min-w-0 text-left cursor-pointer"
           >
-            <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-xl border border-white/25 bg-[#0b071c]">
+            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-white/25 bg-[#0b071c]">
               {entry?.song.artworkUrl && !artFailed ? (
                 <img
                   src={entry.song.artworkUrl}
@@ -830,7 +830,7 @@ export function DailySongPlayer({
                 </div>
               )}
             </div>
-            <div className="min-w-0 max-w-[148px]">
+            <div className="min-w-0 max-w-[144px] min-[390px]:max-w-[170px]">
               <span className="block font-arcade text-[9.5px] font-bold uppercase text-[#c8ff2e] leading-none">
                 {isPlaying ? "Playing Track" : "Daily Track"}
               </span>
@@ -846,37 +846,37 @@ export function DailySongPlayer({
             onClick={() => void togglePlay()}
             disabled={!canPlay}
             aria-label={isPlaying ? "Pause daily song" : "Play daily song"}
-            className="pixel-btn-lime shrink-0 flex h-8 w-8 items-center justify-center rounded-xl cursor-pointer disabled:opacity-40"
+            className="pixel-btn-lime shrink-0 flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer disabled:opacity-40"
           >
             {isBuffering ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : isPlaying ? (
-              <Pause className="h-3.5 w-3.5 fill-current" />
+              <Pause className="h-4 w-4 fill-current" />
             ) : (
-              <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+              <Play className="h-4 w-4 fill-current ml-0.5" />
             )}
           </button>
         </div>
       )}
 
-      {/* Expanded Apple Liquid Glass Song Details Panel (Left-Aligned, Never Blocks Right Side) */}
+      {/* Expanded Apple Liquid Glass Song Details Panel (Left-Aligned, Safe-Area & Landscape Scrollable) */}
       {isExpanded && (
         <>
           <div
             aria-hidden="true"
             onClick={() => setIsExpanded(false)}
-            className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px]"
+            className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px]"
           />
 
           <aside
             id="daily-song-popup"
             aria-label="Daily Curated Full Song Details"
-            className="fixed bottom-[74px] md:bottom-5 left-3 right-3 sm:right-auto sm:left-4 md:left-[270px] lg:left-[294px] sm:w-[374px] max-w-[calc(100vw-24px)] z-50 rounded-[26px] glass-card-strong overflow-hidden animate-pop-in"
+            className="fixed mobile-song-sheet-pos left-3 right-3 sm:right-auto sm:left-4 md:left-[270px] lg:left-[294px] sm:w-[374px] max-w-[calc(100vw-24px)] z-50 rounded-[26px] glass-card-strong overflow-y-auto overscroll-contain animate-pop-in"
           >
             {/* Specular Glass Header Bar */}
-            <div className="flex items-center justify-between gap-2 px-4 py-3 bg-white/[0.06] border-b border-white/14">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-3 bg-[#1c133a]/90 backdrop-blur-xl border-b border-white/14">
               <div className="flex items-center gap-2 min-w-0">
-                <MusicDiscPixelIcon size={16} />
+                <MusicDiscPixelIcon size={16} className="shrink-0" />
                 <span className="font-arcade text-[11px] font-bold uppercase text-[#c8ff2e] truncate">
                   Daily Track ✦ {entry?.song.vibe_label ?? "Curating"}
                 </span>
@@ -894,10 +894,10 @@ export function DailySongPlayer({
                   disabled={isLoading}
                   title="Swap today's curated track"
                   aria-label="Swap today's curated track"
-                  className="flex h-7 w-7 items-center justify-center rounded-xl glass-sub text-[#38f9ff] hover:border-[#38f9ff]/70 hover:bg-white/[0.12] cursor-pointer disabled:opacity-50 transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl glass-sub text-[#38f9ff] hover:border-[#38f9ff]/70 hover:bg-white/[0.12] cursor-pointer disabled:opacity-50 transition-colors"
                 >
                   <RefreshCw
-                    className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`}
+                    className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
                   />
                 </button>
                 <button
@@ -905,9 +905,9 @@ export function DailySongPlayer({
                   onClick={() => setIsExpanded(false)}
                   title="Close song details"
                   aria-label="Close song details"
-                  className="flex h-7 w-7 items-center justify-center rounded-xl glass-sub text-[#d6caf8] hover:border-[#ff4fd8]/70 hover:text-white cursor-pointer transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl glass-sub text-[#d6caf8] hover:border-[#ff4fd8]/70 hover:text-white cursor-pointer transition-colors"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -954,7 +954,7 @@ export function DailySongPlayer({
 
                     {/* Complete Song Info */}
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="font-display text-[17px] font-extrabold text-white leading-snug">
+                      <p className="font-display text-[17px] font-extrabold text-white leading-snug break-words">
                         {entry.song.trackName}
                       </p>
                       <p className="text-[13px] font-semibold text-[#38f9ff] truncate">
@@ -968,7 +968,7 @@ export function DailySongPlayer({
 
                   {/* Full-Song Interactive Scrubber */}
                   <div className="flex items-center gap-2.5 pt-1">
-                    <span className="w-8 font-mono text-[11px] font-bold text-[#c7b9f5] tabular-nums">
+                    <span className="w-9 font-mono text-[11px] font-bold text-[#c7b9f5] tabular-nums">
                       {formatTime(currentTime)}
                     </span>
                     <input
@@ -985,7 +985,7 @@ export function DailySongPlayer({
                       aria-label="Song playback position"
                       className="tsuki-slider w-full disabled:opacity-40"
                     />
-                    <span className="w-8 text-right font-mono text-[11px] font-bold text-[#38f9ff] tabular-nums">
+                    <span className="w-9 text-right font-mono text-[11px] font-bold text-[#38f9ff] tabular-nums">
                       {duration > 0 ? formatTime(duration) : "--:--"}
                     </span>
                   </div>
@@ -1007,7 +1007,7 @@ export function DailySongPlayer({
                       aria-label={
                         isPlaying ? "Pause daily song" : "Play full daily song"
                       }
-                      className="pixel-btn-lime shrink-0 flex h-9 w-9 items-center justify-center rounded-xl cursor-pointer disabled:opacity-40"
+                      className="pixel-btn-lime shrink-0 flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer disabled:opacity-40"
                     >
                       {isBuffering ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -1027,7 +1027,7 @@ export function DailySongPlayer({
                         muted ? "Unmute daily song" : "Mute daily song"
                       }
                       title={muted ? "Unmute" : "Mute"}
-                      className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-xl glass-sub transition-colors cursor-pointer ${
+                      className={`shrink-0 flex h-10 w-10 items-center justify-center rounded-xl glass-sub transition-colors cursor-pointer ${
                         muted
                           ? "bg-[#ff2a55]/30 border-[#ff2a55]/70 text-white"
                           : "text-[#ffe45e] hover:border-[#ffe45e]/60"

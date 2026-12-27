@@ -1,14 +1,20 @@
+import {
+  DEFAULT_GOOFY_AVATAR_ID,
+  isValidGoofyAvatarId,
+} from "../components/GoofyAvatars";
 import type {
   CachedDailyCelebrity,
   CachedDailySong,
   CachedDailyVibe,
   CachedLoveLife,
   CachedRoast,
+  FriendProfile,
   LovePreferences,
+  StreakData,
   UserProfile,
 } from "../types";
 
-const PROFILE_KEY = "blame_tsuki_profile_v3";
+const PROFILE_KEY = "blame_tsuki_profile_v4";
 const ROAST_CACHE_KEY = "blame_tsuki_roast_cache_v7";
 const VIBE_CACHE_KEY = "blame_tsuki_vibe_cache_v5";
 const LOVE_CACHE_KEY = "blame_tsuki_love_cache_v4";
@@ -16,6 +22,8 @@ const LOVE_PREFS_KEY = "blame_tsuki_love_prefs_v1";
 const CELEBRITY_CACHE_KEY = "blame_tsuki_celeb_cache_v5";
 const SONG_CACHE_KEY = "blame_tsuki_song_cache_v3";
 const AUDIO_PREFS_KEY = "blame_tsuki_audio_prefs_v2";
+const GUEST_FRIENDS_KEY = "blame_tsuki_guest_friends_v1";
+const GUEST_STREAKS_KEY = "blame_tsuki_guest_streaks_v1";
 
 export function getTodayKey(): string {
   const now = new Date();
@@ -56,8 +64,21 @@ export function loadProfile(): UserProfile | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<UserProfile>;
     if (!parsed.sunSign || !parsed.moonSign || !parsed.risingSign) return null;
+    const avatarType =
+      parsed.avatarType === "upload" &&
+      typeof parsed.avatarDataUrl === "string" &&
+      parsed.avatarDataUrl.startsWith("data:image/")
+        ? "upload"
+        : "icon";
     return {
       name: typeof parsed.name === "string" ? parsed.name : "",
+      avatarType,
+      avatarIconId: isValidGoofyAvatarId(parsed.avatarIconId)
+        ? parsed.avatarIconId
+        : DEFAULT_GOOFY_AVATAR_ID,
+      avatarDataUrl: avatarType === "upload" ? parsed.avatarDataUrl ?? "" : "",
+      friendCode:
+        typeof parsed.friendCode === "string" ? parsed.friendCode : "",
       birthDate:
         typeof parsed.birthDate === "string" ? parsed.birthDate : "2002-08-14",
       birthTime:
@@ -88,6 +109,58 @@ export function loadProfile(): UserProfile | null {
 export function saveProfile(profile: UserProfile): void {
   try {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadGuestFriends(): FriendProfile[] {
+  try {
+    const raw = localStorage.getItem(GUEST_FRIENDS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as FriendProfile[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveGuestFriends(friends: FriendProfile[]): void {
+  try {
+    localStorage.setItem(GUEST_FRIENDS_KEY, JSON.stringify(friends));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadGuestStreaks(): StreakData | null {
+  try {
+    const raw = localStorage.getItem(GUEST_STREAKS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StreakData>;
+    if (!Array.isArray(parsed.checkInDates)) return null;
+    return {
+      checkInDates: parsed.checkInDates,
+      restoredDates: Array.isArray(parsed.restoredDates)
+        ? parsed.restoredDates
+        : [],
+      currentStreak:
+        typeof parsed.currentStreak === "number" ? parsed.currentStreak : 0,
+      longestStreak:
+        typeof parsed.longestStreak === "number" ? parsed.longestStreak : 0,
+      lastCheckInDate:
+        typeof parsed.lastCheckInDate === "string"
+          ? parsed.lastCheckInDate
+          : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveGuestStreaks(streaks: StreakData): void {
+  try {
+    localStorage.setItem(GUEST_STREAKS_KEY, JSON.stringify(streaks));
   } catch {
     // Ignore storage quota errors
   }

@@ -1,0 +1,797 @@
+{
+  "entities": {
+    "UserChartProfile": {
+      "title": "UserChartProfile",
+      "description": "Private authenticated user account profile storing saved birth chart details, custom avatar choice (7 goofy defaults or uploaded image), cosmic friend code, calculated Big Three placements, and inclusive love match preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication user UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address from Google Sign-In.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "description": "User display name or alias used in personalized horoscope and friend readings.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "avatarType": {
+          "type": "string",
+          "description": "Whether the user displays one of the 7 goofy default icons or a custom uploaded photo.",
+          "maxLength": 10,
+          "enum": ["icon", "upload"]
+        },
+        "avatarIconId": {
+          "type": "string",
+          "description": "Selected goofy default avatar icon ID.",
+          "maxLength": 32,
+          "enum": [
+            "derp_frog",
+            "tinfoil_cat",
+            "goblin_toast",
+            "crying_alien",
+            "chonky_duck",
+            "cursed_mushroom",
+            "chaotic_rat"
+          ]
+        },
+        "avatarDataUrl": {
+          "type": "string",
+          "description": "Compact resized custom profile image data URL (empty when using a goofy default icon).",
+          "minLength": 0,
+          "maxLength": 32000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "friendCode": {
+          "type": "string",
+          "description": "Shareable uppercase alphanumeric Cosmic Friend Code for cross-account friend lookups.",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "Birth date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "birthTime": {
+          "type": "string",
+          "description": "Birth time in HH:MM 24-hour format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "birthPlace": {
+          "type": "string",
+          "description": "Resolved birth city and country label.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Geographic latitude of birth place (-90 to 90)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Geographic longitude of birth place (-180 to 180)."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA timezone identifier for the birth location.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "sunSign": {
+          "type": "string",
+          "description": "Calculated tropical Sun zodiac sign.",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "moonSign": {
+          "type": "string",
+          "description": "Calculated tropical Moon zodiac sign.",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "risingSign": {
+          "type": "string",
+          "description": "Calculated tropical Ascendant (Rising) zodiac sign.",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "sunDegree": {
+          "type": "number",
+          "description": "Ecliptic longitude degree of the Sun (0 to 360)."
+        },
+        "moonDegree": {
+          "type": "number",
+          "description": "Ecliptic longitude degree of the Moon (0 to 360)."
+        },
+        "risingDegree": {
+          "type": "number",
+          "description": "Ecliptic longitude degree of the Ascendant (0 to 360)."
+        },
+        "genderIdentity": {
+          "type": "string",
+          "description": "User's selected or self-described gender identity for Love Life readings.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "sexualOrientation": {
+          "type": "string",
+          "description": "User's selected or self-described romantic/sexual orientation for Love Life readings.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile or preference update."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "name",
+        "avatarType",
+        "avatarIconId",
+        "avatarDataUrl",
+        "friendCode",
+        "birthDate",
+        "birthTime",
+        "birthPlace",
+        "latitude",
+        "longitude",
+        "timezone",
+        "sunSign",
+        "moonSign",
+        "risingSign",
+        "sunDegree",
+        "moonDegree",
+        "risingDegree",
+        "genderIdentity",
+        "sexualOrientation",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CosmicPublicProfile": {
+      "title": "CosmicPublicProfile",
+      "description": "PII-free public cosmic card keyed by shareable friendCode so authenticated users can add friends via code and send streak rescue requests without exposing email or birth receipts.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "friendCode": {
+          "type": "string",
+          "description": "Document ID matching the shareable Cosmic Friend Code.",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Public display name or alias.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarType": {
+          "type": "string",
+          "maxLength": 10,
+          "enum": ["icon", "upload"]
+        },
+        "avatarIconId": {
+          "type": "string",
+          "maxLength": 32,
+          "enum": [
+            "derp_frog",
+            "tinfoil_cat",
+            "goblin_toast",
+            "crying_alien",
+            "chonky_duck",
+            "cursed_mushroom",
+            "chaotic_rat"
+          ]
+        },
+        "avatarDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "sunSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "moonSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "risingSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "sunDegree": {
+          "type": "number"
+        },
+        "moonDegree": {
+          "type": "number"
+        },
+        "risingDegree": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "friendCode",
+        "name",
+        "avatarType",
+        "avatarIconId",
+        "avatarDataUrl",
+        "sunSign",
+        "moonSign",
+        "risingSign",
+        "sunDegree",
+        "moonDegree",
+        "risingDegree",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendConnection": {
+      "title": "FriendConnection",
+      "description": "A friend saved in an authenticated user's personal friend list for personalized duo readings, daily vibe checks, and weekly streak rescues.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 12,
+          "enum": ["code", "manual"]
+        },
+        "friendCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 16,
+          "pattern": "^$|^[A-Z0-9]{6,16}$"
+        },
+        "friendUid": {
+          "type": "string",
+          "description": "Optional linked Firebase Auth UID for code-synced friends (empty for manual friends).",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "relationshipTag": {
+          "type": "string",
+          "maxLength": 24,
+          "enum": [
+            "Bestie",
+            "Chaos Twin",
+            "Crush",
+            "Situationship",
+            "Work Wife",
+            "Sibling",
+            "Roommate"
+          ]
+        },
+        "avatarType": {
+          "type": "string",
+          "maxLength": 10,
+          "enum": ["icon", "upload"]
+        },
+        "avatarIconId": {
+          "type": "string",
+          "maxLength": 32,
+          "enum": [
+            "derp_frog",
+            "tinfoil_cat",
+            "goblin_toast",
+            "crying_alien",
+            "chonky_duck",
+            "cursed_mushroom",
+            "chaotic_rat"
+          ]
+        },
+        "avatarDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "sunSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "moonSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "risingSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "sunDegree": {
+          "type": "number"
+        },
+        "moonDegree": {
+          "type": "number"
+        },
+        "risingDegree": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "source",
+        "friendCode",
+        "name",
+        "relationshipTag",
+        "avatarType",
+        "avatarIconId",
+        "avatarDataUrl",
+        "sunSign",
+        "moonSign",
+        "risingSign",
+        "sunDegree",
+        "moonDegree",
+        "risingDegree",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StreakTracker": {
+      "title": "StreakTracker",
+      "description": "Compact owner-only daily check-in streak tracker storing bounded check-in dates (last 400 days), friend-restored dates, and current/longest streak counts.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "checkInDates": {
+          "type": "array",
+          "description": "Bounded sorted list of unique YYYY-MM-DD check-in dates (max 400 recent dates)."
+        },
+        "restoredDates": {
+          "type": "array",
+          "description": "Optional bounded list of YYYY-MM-DD dates restored by an added friend (max 400 dates)."
+        },
+        "currentStreak": {
+          "type": "number",
+          "description": "Active consecutive daily check-in streak."
+        },
+        "longestStreak": {
+          "type": "number",
+          "description": "Highest consecutive daily check-in streak achieved."
+        },
+        "lastCheckInDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "checkInDates",
+        "currentStreak",
+        "longestStreak",
+        "lastCheckInDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StreakRestoreQuota": {
+      "title": "StreakRestoreQuota",
+      "description": "Per-week helper quota enforcing a strict maximum of 2 friend streak restores per user per week (immutable delete to prevent quota resets).",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "weekKey": {
+          "type": "string",
+          "description": "Server-aligned UTC week identifier (W + Monday-aligned epoch week index, e.g., W2973).",
+          "minLength": 5,
+          "maxLength": 8,
+          "pattern": "^W[0-9]{4,7}$"
+        },
+        "usedCount": {
+          "type": "number",
+          "description": "Number of friend streaks restored this week (strictly 1 or 2)."
+        },
+        "restoredRequestIds": {
+          "type": "array",
+          "description": "Bounded list of up to 2 unique StreakRescueRequest IDs approved by this helper in this week."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "weekKey",
+        "usedCount",
+        "restoredRequestIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StreakRescueRequest": {
+      "title": "StreakRescueRequest",
+      "description": "Cross-user request sent to an added friend asking them to restore missed day(s) of a lost weekly streak. Approving atomically consumes 1 of the friend's 2 weekly restores.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "requesterFriendCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "requesterAvatarType": {
+          "type": "string",
+          "maxLength": 10,
+          "enum": ["icon", "upload"]
+        },
+        "requesterAvatarIconId": {
+          "type": "string",
+          "maxLength": 32,
+          "enum": [
+            "derp_frog",
+            "tinfoil_cat",
+            "goblin_toast",
+            "crying_alien",
+            "chonky_duck",
+            "cursed_mushroom",
+            "chaotic_rat"
+          ]
+        },
+        "requesterAvatarDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "helperUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "helperName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "helperFriendCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "weekKey": {
+          "type": "string",
+          "description": "Server-aligned UTC week key when the request was created (e.g., W2973).",
+          "minLength": 5,
+          "maxLength": 8,
+          "pattern": "^W[0-9]{4,7}$"
+        },
+        "buildWeekLabel": {
+          "type": "string",
+          "description": "Human-readable build week label (e.g., December · Week 4).",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "objectName": {
+          "type": "string",
+          "description": "Weekly buildable object name being rescued.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "missedDates": {
+          "type": "array",
+          "description": "Bounded list of 1 to 7 YYYY-MM-DD missed dates in the lost weekly streak."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional cheeky SOS plea sent to the friend.",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 16,
+          "enum": ["pending", "approved", "declined", "claimed", "cancelled"]
+        },
+        "resolvedWeekKey": {
+          "type": "string",
+          "description": "Server-aligned UTC week key when helper resolved the request (empty while pending/cancelled).",
+          "minLength": 0,
+          "maxLength": 8,
+          "pattern": "^$|^W[0-9]{4,7}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "requesterUid",
+        "requesterName",
+        "requesterFriendCode",
+        "requesterAvatarType",
+        "requesterAvatarIconId",
+        "requesterAvatarDataUrl",
+        "helperUid",
+        "helperName",
+        "helperFriendCode",
+        "weekKey",
+        "buildWeekLabel",
+        "objectName",
+        "missedDates",
+        "note",
+        "status",
+        "resolvedWeekKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserChartProfile"
+      },
+      "description": "Owner-only private document storing each authenticated user's saved birth chart, avatar, friend code, and preferences."
+    },
+    "/cosmicProfiles/{friendCode}": {
+      "schema": {
+        "$ref": "#/entities/CosmicPublicProfile"
+      },
+      "description": "PII-free public cosmic card keyed by shareable friendCode for exact-code friend lookup (get only; list denied)."
+    },
+    "/users/{userId}/friends/{friendId}": {
+      "schema": {
+        "$ref": "#/entities/FriendConnection"
+      },
+      "description": "Owner-only subcollection of added friends for personalized duo readings, vibe checks, and weekly streak rescues."
+    },
+    "/users/{userId}/streaks/{trackerId}": {
+      "schema": {
+        "$ref": "#/entities/StreakTracker"
+      },
+      "description": "Owner-only daily streak tracker document storing check-in history, restored dates, and weekly build progress."
+    },
+    "/users/{userId}/restoreQuotas/{weekKey}": {
+      "schema": {
+        "$ref": "#/entities/StreakRestoreQuota"
+      },
+      "description": "Owner-only per-week quota doc strictly enforcing max 2 friend streak restores per week (delete denied)."
+    },
+    "/streakRescueRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/StreakRescueRequest"
+      },
+      "description": "Two-party streak rescue requests between a requester and their added friend, atomically linked to the helper's weekly StreakRestoreQuota."
+    }
+  }
+}

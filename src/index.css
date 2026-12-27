@@ -8,6 +8,12 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: #080515;
+  }
+
   html,
   body,
   #root {
@@ -17,13 +23,128 @@
   body {
     font-family: var(--font-sans);
     color: #fffdf5;
-    background-color: #0b071c;
+    background-color: #080515;
     overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
   }
 
   input[type="date"],
   input[type="time"] {
     color-scheme: dark;
+    min-height: 44px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* Prevent iOS Safari / WebKit auto-zoom on focused form fields */
+  @media (max-width: 639px) {
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+.min-h-dvh-safe {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+.safe-top-bar {
+  padding-top: max(0.65rem, env(safe-area-inset-top));
+  padding-bottom: 0.65rem;
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+  .safe-top-bar {
+    padding-top: max(0.875rem, env(safe-area-inset-top));
+    padding-bottom: 0.875rem;
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
+}
+
+@media (min-width: 1024px) {
+  .safe-top-bar {
+    padding-left: max(2rem, env(safe-area-inset-left));
+    padding-right: max(2rem, env(safe-area-inset-right));
+  }
+}
+
+.safe-bottom-nav {
+  padding-top: 0.4rem;
+  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+}
+
+.safe-audio-dock {
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+}
+
+.mobile-mini-player-pos {
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  left: max(0.75rem, env(safe-area-inset-left));
+  max-width: calc(100vw - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+}
+
+.mobile-song-sheet-pos {
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 136px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.mobile-workspace-pb {
+  padding-bottom: calc(152px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .mobile-workspace-pb {
+    padding-bottom: 3rem;
+  }
+  .mobile-song-sheet-pos {
+    bottom: 1.25rem;
+    max-height: calc(100dvh - 48px);
+  }
+}
+
+.glass-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d8ccf8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 16px 16px;
+  padding-right: 2.5rem;
+}
+
+/* Fallback legibility for older Android WebViews / browsers without backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar,
+  .glass-rail,
+  .glass-dock,
+  .glass-card,
+  .glass-card-strong,
+  .widget-card,
+  .pixel-panel {
+    background: rgba(17, 11, 40, 0.94);
+  }
+  .glass-sub {
+    background: rgba(24, 16, 54, 0.92);
   }
 }
 
@@ -675,11 +796,18 @@
   cursor: pointer;
 }
 
+.tsuki-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
 .tsuki-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
   background: linear-gradient(180deg, #e2ff85 0%, #c8ff2e 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.85);
@@ -693,8 +821,8 @@
 }
 
 .tsuki-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
   background: linear-gradient(180deg, #e2ff85 0%, #c8ff2e 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.85);

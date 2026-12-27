@@ -17,8 +17,30 @@ export type ActiveTab =
   | "daily-vibe"
   | "celebrity"
   | "love-life"
+  | "friends"
+  | "streaks"
   | "cosmic-8ball"
   | "chart";
+
+export type AvatarType = "icon" | "upload";
+
+export type GoofyAvatarId =
+  | "derp_frog"
+  | "tinfoil_cat"
+  | "goblin_toast"
+  | "crying_alien"
+  | "chonky_duck"
+  | "cursed_mushroom"
+  | "chaotic_rat";
+
+export type RelationshipTag =
+  | "Bestie"
+  | "Chaos Twin"
+  | "Crush"
+  | "Situationship"
+  | "Work Wife"
+  | "Sibling"
+  | "Roommate";
 
 export type EightBallVerdict = "YES" | "NO" | "CHAOTIC_MAYBE";
 
@@ -40,6 +62,10 @@ export type VibeArtKey =
 
 export interface UserProfile {
   name: string;
+  avatarType: AvatarType;
+  avatarIconId: GoofyAvatarId;
+  avatarDataUrl: string;
+  friendCode: string;
   birthDate: string;
   birthTime: string;
   birthPlace: string;
@@ -52,6 +78,85 @@ export interface UserProfile {
   sunDegree?: number;
   moonDegree?: number;
   risingDegree?: number;
+}
+
+export interface FriendProfile {
+  id: string;
+  source: "code" | "manual";
+  friendCode: string;
+  friendUid?: string;
+  name: string;
+  relationshipTag: RelationshipTag;
+  avatarType: AvatarType;
+  avatarIconId: GoofyAvatarId;
+  avatarDataUrl: string;
+  sunSign: ZodiacSign;
+  moonSign: ZodiacSign;
+  risingSign: ZodiacSign;
+  sunDegree: number;
+  moonDegree: number;
+  risingDegree: number;
+}
+
+export interface FriendVibeReading {
+  dateKey: string;
+  vibeScore: number;
+  chaosScore: number;
+  telepathyScore: number;
+  duoArchetype: string;
+  headline: string;
+  personalizedReading: string;
+  sharedDelusion: string;
+  whoTextsFirst: string;
+  hangoutVerdict: string;
+  watchout: string;
+  cosmicExcuse: string;
+  elementCombo: string;
+  aspectSummary: string;
+}
+
+export interface StreakData {
+  checkInDates: string[];
+  restoredDates?: string[];
+  currentStreak: number;
+  longestStreak: number;
+  lastCheckInDate: string;
+}
+
+export type StreakRescueStatus =
+  | "pending"
+  | "approved"
+  | "declined"
+  | "claimed"
+  | "cancelled";
+
+export interface StreakRescueRequest {
+  id: string;
+  requesterUid: string;
+  requesterName: string;
+  requesterFriendCode: string;
+  requesterAvatarType: AvatarType;
+  requesterAvatarIconId: GoofyAvatarId;
+  requesterAvatarDataUrl: string;
+  helperUid: string;
+  helperName: string;
+  helperFriendCode: string;
+  weekKey: string;
+  buildWeekLabel: string;
+  objectName: string;
+  missedDates: string[];
+  note: string;
+  status: StreakRescueStatus;
+  resolvedWeekKey: string;
+  createdAtMs: number;
+}
+
+export interface StreakRestoreQuota {
+  weekKey: string;
+  usedCount: number;
+  maxPerWeek: number;
+  remaining: number;
+  restoredRequestIds: string[];
 }
 
 export interface LovePreferences {

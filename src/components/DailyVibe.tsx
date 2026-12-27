@@ -179,7 +179,7 @@ export function DailyVibe({ profile, cacheVersion }: DailyVibeProps) {
             {shortDate} ✦ DAILY DAY CARD
           </span>
         </div>
-        <h2 className="font-display text-[28px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+        <h2 className="font-display text-[24px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
           Today in One Quote &amp; Frame
         </h2>
       </div>
@@ -212,11 +212,11 @@ export function DailyVibe({ profile, cacheVersion }: DailyVibeProps) {
           {/* Holographic Liquid Glass Artwork Card */}
           <div className="lg:col-span-6 animate-stagger-1">
             <div className="h-full relative overflow-hidden rounded-[28px] glass-card border-[#ffe45e]/35 holo-sheen pixel-card-hover flex flex-col">
-              <div className="flex items-center justify-between gap-2 px-5 py-3.5 bg-white/[0.05] border-b border-white/12">
-                <span className="font-arcade text-xs sm:text-[13px] font-bold text-[#ffe45e] uppercase truncate">
+              <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 sm:py-3.5 bg-white/[0.05] border-b border-white/12">
+                <span className="font-arcade text-[11px] sm:text-[13px] font-bold text-[#ffe45e] uppercase truncate min-w-0">
                   ★ {entry.vibe.scene_tag || art.tag}
                 </span>
-                <span className="font-mono text-xs font-bold text-[#38f9ff] shrink-0">
+                <span className="font-mono text-[11px] sm:text-xs font-bold text-[#38f9ff] shrink-0 whitespace-nowrap">
                   ARCANA {arcana} · {ZODIAC_SYMBOLS[profile.sunSign]}
                   {ZODIAC_SYMBOLS[profile.moonSign]}
                   {ZODIAC_SYMBOLS[profile.risingSign]}
@@ -242,8 +242,8 @@ export function DailyVibe({ profile, cacheVersion }: DailyVibeProps) {
                 </div>
               )}
 
-              <div className="px-5 py-4 bg-white/[0.06] border-t border-white/12 flex items-center justify-between gap-2">
-                <span className="font-display text-[20px] sm:text-[22px] font-extrabold text-white truncate">
+              <div className="px-4 sm:px-5 py-3.5 sm:py-4 bg-white/[0.06] border-t border-white/12 flex items-center justify-between gap-2">
+                <span className="font-display text-[19px] sm:text-[22px] font-extrabold text-white truncate">
                   {entry.vibe.vibe_title}
                 </span>
                 <SparklePixelIcon
@@ -257,7 +257,7 @@ export function DailyVibe({ profile, cacheVersion }: DailyVibeProps) {
 
           {/* Quote + Practical Summary + Objective Transit Alignment */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-5">
-            <div className="animate-stagger-2 flex-1 rounded-[28px] glass-card border-[#ffe45e]/30 p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div className="animate-stagger-2 flex-1 rounded-[28px] glass-card border-[#ffe45e]/30 p-5 sm:p-8 flex flex-col justify-between gap-5">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#ffe45e]">
@@ -270,12 +270,12 @@ export function DailyVibe({ profile, cacheVersion }: DailyVibeProps) {
                   )}
                 </div>
 
-                <blockquote className="font-display text-[26px] sm:text-[31px] lg:text-[34px] font-extrabold tracking-tight text-white leading-[1.18] text-balance">
+                <blockquote className="font-display text-[23px] sm:text-[31px] lg:text-[34px] font-extrabold tracking-tight text-white leading-[1.18] text-balance">
                   “{entry.vibe.quote}”
                 </blockquote>
               </div>
 
-              <p className="text-[16px] sm:text-[17px] font-medium text-[#eee7ff] leading-[1.68] pt-4 border-t border-white/12">
+              <p className="text-[15.5px] sm:text-[17px] font-medium text-[#eee7ff] leading-[1.68] pt-4 border-t border-white/12">
                 {entry.vibe.summary}
               </p>
             </div>

@@ -240,7 +240,7 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
               {shortDate} ✦ REAL-TIME TRANSITS
             </span>
           </div>
-          <h2 className="font-display text-[28px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+          <h2 className="font-display text-[24px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
             Your Unfiltered Daily Horoscope
           </h2>
         </div>
@@ -251,7 +251,7 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
           data-sfx="custom"
           onClick={handleReroll}
           disabled={isLoading}
-          className="pixel-btn-lime inline-flex items-center gap-2 rounded-xl py-3 px-5 font-arcade text-xs sm:text-[13px] font-bold uppercase tracking-wide cursor-pointer disabled:opacity-60 whitespace-nowrap"
+          className="pixel-btn-lime inline-flex min-h-[44px] items-center gap-2 rounded-xl py-2.5 sm:py-3 px-4 sm:px-5 font-arcade text-xs sm:text-[13px] font-bold uppercase tracking-wide cursor-pointer disabled:opacity-60 whitespace-nowrap"
         >
           <RefreshCw
             className={`h-4 w-4 stroke-[2.5] ${
@@ -289,14 +289,14 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
         <article className="space-y-6">
           {/* Live Planetary Transit Weather Strip */}
           {entry.roast.transit_summary && (
-            <div className="animate-stagger-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl glass-card px-4 sm:px-5 py-3.5">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="animate-stagger-1 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 rounded-2xl glass-card px-4 sm:px-5 py-3.5">
+              <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
                 <SparklePixelIcon
                   size={15}
                   color="#38f9ff"
-                  className="shrink-0 animate-pixel-twinkle"
+                  className="shrink-0 mt-0.5 sm:mt-0 animate-pixel-twinkle"
                 />
-                <span className="font-mono text-xs sm:text-[13px] font-bold text-[#e6dfff] truncate">
+                <span className="font-mono text-xs sm:text-[13px] font-bold text-[#e6dfff] line-clamp-2 sm:truncate leading-snug">
                   {entry.roast.transit_summary}
                 </span>
               </div>
@@ -323,7 +323,7 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
           {/* Top Split: Equal-Height Hero Roast + Reaction GIF Showcase */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
             <div className="lg:col-span-7 animate-stagger-2">
-              <div className="h-full rounded-[28px] glass-card p-6 sm:p-8 flex flex-col justify-between gap-5">
+              <div className="h-full rounded-[28px] glass-card p-5 sm:p-8 flex flex-col justify-between gap-5">
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                     <span
@@ -342,11 +342,11 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
                     </span>
                   </div>
 
-                  <h3 className="font-display text-[26px] sm:text-[32px] lg:text-[36px] font-extrabold tracking-tight text-white leading-[1.12] text-balance">
+                  <h3 className="font-display text-[23px] sm:text-[32px] lg:text-[36px] font-extrabold tracking-tight text-white leading-[1.14] text-balance">
                     {entry.roast.headline}
                   </h3>
 
-                  <p className="text-[16px] sm:text-[17.5px] font-medium text-[#f2edff] leading-[1.68]">
+                  <p className="text-[15.5px] sm:text-[17.5px] font-medium text-[#f2edff] leading-[1.68]">
                     {entry.roast.roast}
                   </p>
                 </div>

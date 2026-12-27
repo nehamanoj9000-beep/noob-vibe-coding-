@@ -706,3 +706,68 @@ export function CosmicBackdrop() {
     </div>
   );
 }
+
+export function FriendsPixelIcon({
+  className = "",
+  size = 18,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+      className={`pixel-art ${className}`}
+    >
+      {/* Left buddy */}
+      <rect x="2" y="2" width="4" height="4" fill="#38f9ff" />
+      <rect x="3" y="3" width="1" height="1" fill="#0b071c" />
+      <rect x="5" y="3" width="1" height="1" fill="#0b071c" />
+      <rect x="1" y="7" width="6" height="5" fill="#38f9ff" />
+      {/* Right buddy */}
+      <rect x="8" y="3" width="4" height="4" fill="#ff4fd8" />
+      <rect x="9" y="4" width="1" height="1" fill="#0b071c" />
+      <rect x="11" y="4" width="1" height="1" fill="#0b071c" />
+      <rect x="7" y="8" width="6" height="4" fill="#ff4fd8" />
+      {/* Sparkle between */}
+      <rect x="6" y="1" width="2" height="1" fill="#ffe45e" />
+      <rect x="6" y="0" width="1" height="2" fill="#ffe45e" />
+    </svg>
+  );
+}
+
+export function StreakCalPixelIcon({
+  className = "",
+  size = 18,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+      className={`pixel-art ${className}`}
+    >
+      <rect x="3" y="0" width="2" height="2" fill="#ffe45e" />
+      <rect x="9" y="0" width="2" height="2" fill="#ffe45e" />
+      <rect x="1" y="2" width="12" height="3" fill="#ff9f1c" />
+      <rect x="1" y="5" width="12" height="8" fill="#1b1140" />
+      <rect x="1" y="12" width="12" height="1" fill="#ff9f1c" />
+      <rect x="1" y="5" width="1" height="8" fill="#ff9f1c" />
+      <rect x="12" y="5" width="1" height="8" fill="#ff9f1c" />
+      {/* Mini flame inside calendar */}
+      <rect x="6" y="6" width="2" height="2" fill="#ff4fd8" />
+      <rect x="5" y="8" width="4" height="3" fill="#ffe45e" />
+      <rect x="6" y="9" width="2" height="2" fill="#ffffff" />
+    </svg>
+  );
+}
+

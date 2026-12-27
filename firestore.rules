@@ -1,0 +1,921 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFriendCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 16 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidWeekKey(wk) {
+      return wk is string && wk.size() >= 5 && wk.size() <= 8 && wk.matches('^W[0-9]{4,7}$');
+    }
+
+    function currentServerWeekKey() {
+      return 'W' + string(int((request.time.toMillis() + 259200000) / 604800000));
+    }
+
+    function friendDocId(code) {
+      return 'code_' + code;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userDocExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidZodiacSign(sign) {
+      return sign is string && sign.size() <= 20 && sign in [
+        'Aries',
+        'Taurus',
+        'Gemini',
+        'Cancer',
+        'Leo',
+        'Virgo',
+        'Libra',
+        'Scorpio',
+        'Sagittarius',
+        'Capricorn',
+        'Aquarius',
+        'Pisces'
+      ];
+    }
+
+    function isValidAvatarType(t) {
+      return t is string && t.size() <= 10 && t in ['icon', 'upload'];
+    }
+
+    function isValidAvatarIconId(iconId) {
+      return iconId is string && iconId.size() <= 32 && iconId in [
+        'derp_frog',
+        'tinfoil_cat',
+        'goblin_toast',
+        'crying_alien',
+        'chonky_duck',
+        'cursed_mushroom',
+        'chaotic_rat'
+      ];
+    }
+
+    function isValidAvatarDataUrl(url, avatarType) {
+      return url is string
+        && url.size() <= 32000
+        && (
+          (avatarType == 'icon' && url == '')
+          || (avatarType == 'upload' && url.size() >= 24 && url.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+        );
+    }
+
+    function isValidRelationshipTag(tag) {
+      return tag is string && tag.size() <= 24 && tag in [
+        'Bestie',
+        'Chaos Twin',
+        'Crush',
+        'Situationship',
+        'Work Wife',
+        'Sibling',
+        'Roommate'
+      ];
+    }
+
+    // Pillar 2: Standalone Validation Blueprint for UserChartProfile
+    function isValidUserChartProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'name',
+          'avatarType',
+          'avatarIconId',
+          'avatarDataUrl',
+          'friendCode',
+          'birthDate',
+          'birthTime',
+          'birthPlace',
+          'latitude',
+          'longitude',
+          'timezone',
+          'sunSign',
+          'moonSign',
+          'risingSign',
+          'sunDegree',
+          'moonDegree',
+          'risingDegree',
+          'genderIdentity',
+          'sexualOrientation',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'name',
+          'avatarType',
+          'avatarIconId',
+          'avatarDataUrl',
+          'friendCode',
+          'birthDate',
+          'birthTime',
+          'birthPlace',
+          'latitude',
+          'longitude',
+          'timezone',
+          'sunSign',
+          'moonSign',
+          'risingSign',
+          'sunDegree',
+          'moonDegree',
+          'risingDegree',
+          'genderIdentity',
+          'sexualOrientation',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && request.auth.token.email is string
+        && data.email == request.auth.token.email
+        && data.name is string
+        && data.name.size() <= 40
+        && isValidAvatarType(data.avatarType)
+        && isValidAvatarIconId(data.avatarIconId)
+        && isValidAvatarDataUrl(data.avatarDataUrl, data.avatarType)
+        && isValidFriendCode(data.friendCode)
+        && isValidDateString(data.birthDate)
+        && data.birthTime is string
+        && data.birthTime.size() == 5
+        && data.birthTime.matches('^[0-9]{2}:[0-9]{2}$')
+        && data.birthPlace is string
+        && data.birthPlace.size() >= 1
+        && data.birthPlace.size() <= 160
+        && data.latitude is number
+        && data.latitude >= -90
+        && data.latitude <= 90
+        && data.longitude is number
+        && data.longitude >= -180
+        && data.longitude <= 180
+        && data.timezone is string
+        && data.timezone.size() >= 1
+        && data.timezone.size() <= 64
+        && isValidZodiacSign(data.sunSign)
+        && isValidZodiacSign(data.moonSign)
+        && isValidZodiacSign(data.risingSign)
+        && data.sunDegree is number
+        && data.sunDegree >= 0
+        && data.sunDegree < 360
+        && data.moonDegree is number
+        && data.moonDegree >= 0
+        && data.moonDegree < 360
+        && data.risingDegree is number
+        && data.risingDegree >= 0
+        && data.risingDegree < 360
+        && data.genderIdentity is string
+        && data.genderIdentity.size() >= 1
+        && data.genderIdentity.size() <= 60
+        && data.sexualOrientation is string
+        && data.sexualOrientation.size() >= 1
+        && data.sexualOrientation.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isChartUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'name',
+        'avatarType',
+        'avatarIconId',
+        'avatarDataUrl',
+        'friendCode',
+        'birthDate',
+        'birthTime',
+        'birthPlace',
+        'latitude',
+        'longitude',
+        'timezone',
+        'sunSign',
+        'moonSign',
+        'risingSign',
+        'sunDegree',
+        'moonDegree',
+        'risingDegree',
+        'updatedAt'
+      ]);
+    }
+
+    function isLovePrefsUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'genderIdentity',
+        'sexualOrientation',
+        'updatedAt'
+      ]);
+    }
+
+    // Pillar 2: Standalone Validation Blueprint for CosmicPublicProfile (PII-free)
+    function isValidCosmicPublicProfile(data, friendCode) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'friendCode',
+          'name',
+          'avatarType',
+          'avatarIconId',
+          'avatarDataUrl',
+          'sunSign',
+          'moonSign',
+          'risingSign',
+          'sunDegree',
+          'moonDegree',
+          'risingDegree',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'friendCode',
+          'name',
+          'avatarType',
+          'avatarIconId',
+          'avatarDataUrl',
+          'sunSign',
+          'moonSign',
+          'risingSign',
+          'sunDegree',
+          'moonDegree',
+          'risingDegree',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && isValidFriendCode(data.friendCode)
+        && data.friendCode == friendCode
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 40
+        && isValidAvatarType(data.avatarType)
+        && isValidAvatarIconId(data.avatarIconId)
+        && isValidAvatarDataUrl(data.avatarDataUrl, data.avatarType)
+        && isValidZodiacSign(data.sunSign)
+        && isValidZodiacSign(data.moonSign)
+        && isValidZodiacSign(data.risingSign)
+        && data.sunDegree is number
+        && data.sunDegree >= 0
+        && data.sunDegree < 360
+        && data.moonDegree is number
+        && data.moonDegree >= 0
+        && data.moonDegree < 360
+        && data.risingDegree is number
+        && data.risingDegree >= 0
+        && data.risingDegree < 360
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isCosmicCardUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'name',
+        'avatarType',
+        'avatarIconId',
+        'avatarDataUrl',
+        'sunSign',
+        'moonSign',
+        'risingSign',
+        'sunDegree',
+        'moonDegree',
+        'risingDegree',
+        'updatedAt'
+      ]);
+    }
+
+    // Pillar 2: Standalone Validation Blueprint for FriendConnection
+    function isValidFriendConnection(data, userId, friendId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'source',
+          'friendCode',
+          'name',
+          'relationshipTag',
+          'avatarType',
+          'avatarIconId',
+          'avatarDataUrl',
+          'sunSign',
+          'moonSign',
+          'risingSign',
+          'sunDegree',
+          'moonDegree',
+          'risingDegree',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'source',
+          'friendCode',
+          'friendUid',
+          'name',
+          'relationshipTag',
+          'avatarType',
+          'avatarIconId',
+          'avatarDataUrl',
+          'sunSign',
+          'moonSign',
+          'risingSign',
+          'sunDegree',
+          'moonDegree',
+          'risingDegree',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id.size() <= 64
+        && data.id == friendId
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid == userId
+        && data.source is string
+        && data.source.size() <= 12
+        && data.source in ['code', 'manual']
+        && data.friendCode is string
+        && data.friendCode.size() <= 16
+        && (
+          (data.source == 'manual' && data.friendCode == '')
+          || (data.source == 'code' && isValidFriendCode(data.friendCode))
+        )
+        && (
+          !('friendUid' in data)
+          || (
+            data.friendUid is string
+            && data.friendUid.size() <= 128
+            && (
+              (data.source == 'manual' && data.friendUid == '')
+              || (data.source == 'code' && (data.friendUid == '' || isValidId(data.friendUid)))
+            )
+          )
+        )
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 40
+        && isValidRelationshipTag(data.relationshipTag)
+        && isValidAvatarType(data.avatarType)
+        && isValidAvatarIconId(data.avatarIconId)
+        && isValidAvatarDataUrl(data.avatarDataUrl, data.avatarType)
+        && isValidZodiacSign(data.sunSign)
+        && isValidZodiacSign(data.moonSign)
+        && isValidZodiacSign(data.risingSign)
+        && data.sunDegree is number
+        && data.sunDegree >= 0
+        && data.sunDegree < 360
+        && data.moonDegree is number
+        && data.moonDegree >= 0
+        && data.moonDegree < 360
+        && data.risingDegree is number
+        && data.risingDegree >= 0
+        && data.risingDegree < 360
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isFriendUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'friendUid',
+        'name',
+        'relationshipTag',
+        'avatarType',
+        'avatarIconId',
+        'avatarDataUrl',
+        'sunSign',
+        'moonSign',
+        'risingSign',
+        'sunDegree',
+        'moonDegree',
+        'risingDegree',
+        'updatedAt'
+      ]);
+    }
+
+    // Pillar 2 + Pillar 5: Standalone Validation Blueprint for StreakTracker
+    function isValidStreakTracker(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'checkInDates',
+          'currentStreak',
+          'longestStreak',
+          'lastCheckInDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'checkInDates',
+          'restoredDates',
+          'currentStreak',
+          'longestStreak',
+          'lastCheckInDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid == userId
+        && data.checkInDates is list
+        && data.checkInDates.size() >= 1
+        && data.checkInDates.size() <= 400
+        && isValidDateString(data.checkInDates[0])
+        && (
+          !('restoredDates' in data)
+          || (
+            data.restoredDates is list
+            && data.restoredDates.size() <= 400
+            && (data.restoredDates.size() == 0 || isValidDateString(data.restoredDates[0]))
+          )
+        )
+        && data.currentStreak is number
+        && data.currentStreak >= 1
+        && data.currentStreak <= 3660
+        && data.longestStreak is number
+        && data.longestStreak >= data.currentStreak
+        && data.longestStreak <= 3660
+        && isValidDateString(data.lastCheckInDate)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isStreakUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'checkInDates',
+        'restoredDates',
+        'currentStreak',
+        'longestStreak',
+        'lastCheckInDate',
+        'updatedAt'
+      ]);
+    }
+
+    // Pillar 2 + Pillar 5: Standalone Validation Blueprint for StreakRestoreQuota (Max 2/week)
+    function isValidStreakRestoreQuota(data, userId, weekKey) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'weekKey',
+          'usedCount',
+          'restoredRequestIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'weekKey',
+          'usedCount',
+          'restoredRequestIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.ownerUid == userId
+        && isValidWeekKey(data.weekKey)
+        && data.weekKey == weekKey
+        && data.usedCount is int
+        && data.usedCount >= 1
+        && data.usedCount <= 2
+        && data.restoredRequestIds is list
+        && data.restoredRequestIds.size() == data.usedCount
+        && data.restoredRequestIds.size() >= 1
+        && data.restoredRequestIds.size() <= 2
+        && isValidId(data.restoredRequestIds[0])
+        && (
+          data.restoredRequestIds.size() == 1
+          || (
+            isValidId(data.restoredRequestIds[1])
+            && data.restoredRequestIds[0] != data.restoredRequestIds[1]
+          )
+        )
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isRestoreQuotaIncrementAction() {
+      return existing().usedCount == 1
+        && incoming().usedCount == 2
+        && incoming().restoredRequestIds[0] == existing().restoredRequestIds[0]
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'usedCount',
+          'restoredRequestIds',
+          'updatedAt'
+        ]);
+    }
+
+    // Pillar 2 + Pillar 5: Standalone Validation Blueprint for StreakRescueRequest
+    function isValidStreakRescueRequest(data, requestId) {
+      return data.keys().hasAll([
+          'id',
+          'requesterUid',
+          'requesterName',
+          'requesterFriendCode',
+          'requesterAvatarType',
+          'requesterAvatarIconId',
+          'requesterAvatarDataUrl',
+          'helperUid',
+          'helperName',
+          'helperFriendCode',
+          'weekKey',
+          'buildWeekLabel',
+          'objectName',
+          'missedDates',
+          'note',
+          'status',
+          'resolvedWeekKey',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'requesterUid',
+          'requesterName',
+          'requesterFriendCode',
+          'requesterAvatarType',
+          'requesterAvatarIconId',
+          'requesterAvatarDataUrl',
+          'helperUid',
+          'helperName',
+          'helperFriendCode',
+          'weekKey',
+          'buildWeekLabel',
+          'objectName',
+          'missedDates',
+          'note',
+          'status',
+          'resolvedWeekKey',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id.size() <= 64
+        && data.id == requestId
+        && isValidId(data.requesterUid)
+        && isValidId(data.helperUid)
+        && data.requesterUid != data.helperUid
+        && (data.requesterUid == request.auth.uid || data.helperUid == request.auth.uid)
+        && data.requesterName is string
+        && data.requesterName.size() >= 1
+        && data.requesterName.size() <= 40
+        && isValidFriendCode(data.requesterFriendCode)
+        && isValidAvatarType(data.requesterAvatarType)
+        && isValidAvatarIconId(data.requesterAvatarIconId)
+        && isValidAvatarDataUrl(data.requesterAvatarDataUrl, data.requesterAvatarType)
+        && data.helperName is string
+        && data.helperName.size() >= 1
+        && data.helperName.size() <= 40
+        && isValidFriendCode(data.helperFriendCode)
+        && isValidWeekKey(data.weekKey)
+        && data.buildWeekLabel is string
+        && data.buildWeekLabel.size() >= 1
+        && data.buildWeekLabel.size() <= 48
+        && data.objectName is string
+        && data.objectName.size() >= 1
+        && data.objectName.size() <= 60
+        && data.missedDates is list
+        && data.missedDates.size() >= 1
+        && data.missedDates.size() <= 7
+        && isValidDateString(data.missedDates[0])
+        && data.note is string
+        && data.note.size() <= 140
+        && data.status is string
+        && data.status.size() <= 16
+        && data.status in ['pending', 'approved', 'declined', 'claimed', 'cancelled']
+        && data.resolvedWeekKey is string
+        && data.resolvedWeekKey.size() <= 8
+        && (
+          (data.status in ['pending', 'cancelled'] && data.resolvedWeekKey == '')
+          || (data.status in ['approved', 'declined', 'claimed'] && isValidWeekKey(data.resolvedWeekKey))
+        )
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isRescueImmutableUnchanged() {
+      return incoming().id == existing().id
+        && incoming().requesterUid == existing().requesterUid
+        && incoming().requesterName == existing().requesterName
+        && incoming().requesterFriendCode == existing().requesterFriendCode
+        && incoming().requesterAvatarType == existing().requesterAvatarType
+        && incoming().requesterAvatarIconId == existing().requesterAvatarIconId
+        && incoming().requesterAvatarDataUrl == existing().requesterAvatarDataUrl
+        && incoming().helperUid == existing().helperUid
+        && incoming().helperName == existing().helperName
+        && incoming().helperFriendCode == existing().helperFriendCode
+        && incoming().weekKey == existing().weekKey
+        && incoming().buildWeekLabel == existing().buildWeekLabel
+        && incoming().objectName == existing().objectName
+        && incoming().missedDates == existing().missedDates
+        && incoming().note == existing().note
+        && incoming().createdAt == existing().createdAt;
+    }
+
+    // Pillar 4 + Pillar 7: Helper approves rescue atomically with server-enforced weekly 2-restore quota
+    function isRescueApproveAction(requestId) {
+      return existing().status == 'pending'
+        && existing().helperUid == request.auth.uid
+        && incoming().status == 'approved'
+        && incoming().resolvedWeekKey == currentServerWeekKey()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'resolvedWeekKey',
+          'updatedAt'
+        ])
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/restoreQuotas/$(incoming().resolvedWeekKey))
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/restoreQuotas/$(incoming().resolvedWeekKey)).data.usedCount <= 2
+        && requestId in getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/restoreQuotas/$(incoming().resolvedWeekKey)).data.restoredRequestIds;
+    }
+
+    function isRescueDeclineAction() {
+      return existing().status == 'pending'
+        && existing().helperUid == request.auth.uid
+        && incoming().status == 'declined'
+        && incoming().resolvedWeekKey == currentServerWeekKey()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'resolvedWeekKey',
+          'updatedAt'
+        ]);
+    }
+
+    function isRescueClaimAction() {
+      return existing().status == 'approved'
+        && existing().requesterUid == request.auth.uid
+        && incoming().status == 'claimed'
+        && incoming().resolvedWeekKey == existing().resolvedWeekKey
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'updatedAt'
+        ]);
+    }
+
+    function isRescueCancelAction() {
+      return existing().status == 'pending'
+        && existing().requesterUid == request.auth.uid
+        && incoming().status == 'cancelled'
+        && incoming().resolvedWeekKey == ''
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'updatedAt'
+        ]);
+    }
+
+    // Pillar 6: Strictly isolated owner-only user profile documents (PII protected)
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserChartProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserChartProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && (!('friendCode' in existing()) || incoming().friendCode == existing().friendCode)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isChartUpdateAction()
+          || isLovePrefsUpdateAction()
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId);
+
+      // Pillar 1 + Pillar 8: Owner-only friends subcollection with Master Gate
+      match /friends/{friendId} {
+        allow get: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(friendId)
+          && isOwner(userId)
+          && userDocExists(userId);
+
+        allow list: if isVerifiedUser()
+          && isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerUid == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(friendId)
+          && isOwner(userId)
+          && isValidFriendConnection(incoming(), userId, friendId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userDocExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(friendId)
+          && isOwner(userId)
+          && isValidFriendConnection(incoming(), userId, friendId)
+          && incoming().id == existing().id
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().source == existing().source
+          && incoming().friendCode == existing().friendCode
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isFriendUpdateAction()
+          && userDocExists(userId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(friendId)
+          && isOwner(userId)
+          && userDocExists(userId);
+      }
+
+      // Pillar 1: Owner-only streak tracker subcollection with Master Gate
+      match /streaks/{trackerId} {
+        allow get: if isVerifiedUser()
+          && isValidId(userId)
+          && trackerId == 'tracker'
+          && isOwner(userId)
+          && userDocExists(userId);
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && trackerId == 'tracker'
+          && isOwner(userId)
+          && isValidStreakTracker(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userDocExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && trackerId == 'tracker'
+          && isOwner(userId)
+          && isValidStreakTracker(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isStreakUpdateAction()
+          && userDocExists(userId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && trackerId == 'tracker'
+          && isOwner(userId)
+          && userDocExists(userId);
+      }
+
+      // Pillar 1 + Pillar 4: Owner-only weekly friend-restore quota (max 2/week, no delete!)
+      match /restoreQuotas/{weekKey} {
+        allow get: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidWeekKey(weekKey)
+          && isOwner(userId)
+          && userDocExists(userId);
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidWeekKey(weekKey)
+          && weekKey == currentServerWeekKey()
+          && isOwner(userId)
+          && isValidStreakRestoreQuota(incoming(), userId, weekKey)
+          && incoming().usedCount == 1
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userDocExists(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidWeekKey(weekKey)
+          && weekKey == currentServerWeekKey()
+          && isOwner(userId)
+          && isValidStreakRestoreQuota(incoming(), userId, weekKey)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().weekKey == existing().weekKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isRestoreQuotaIncrementAction()
+          && userDocExists(userId);
+
+        allow delete: if false;
+      }
+    }
+
+    // Pillar 6: PII-free split collection for exact Friend Code lookup
+    match /cosmicProfiles/{friendCode} {
+      allow get: if isVerifiedUser() && isValidFriendCode(friendCode);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidFriendCode(friendCode)
+        && isValidCosmicPublicProfile(incoming(), friendCode)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && userDocExists(request.auth.uid);
+
+      allow update: if isVerifiedUser()
+        && isValidFriendCode(friendCode)
+        && isValidCosmicPublicProfile(incoming(), friendCode)
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().friendCode == existing().friendCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isCosmicCardUpdateAction()
+        && userDocExists(request.auth.uid);
+
+      allow delete: if isVerifiedUser()
+        && isValidFriendCode(friendCode)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    // Pillar 4 + Pillar 7 + Pillar 8: Two-party weekly streak rescue requests
+    match /streakRescueRequests/{requestId} {
+      allow get: if isVerifiedUser()
+        && isValidId(requestId)
+        && (
+          existing().requesterUid == request.auth.uid
+          || existing().helperUid == request.auth.uid
+        );
+
+      allow list: if isVerifiedUser()
+        && (
+          resource.data.requesterUid == request.auth.uid
+          || resource.data.helperUid == request.auth.uid
+        );
+
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidStreakRescueRequest(incoming(), requestId)
+        && incoming().requesterUid == request.auth.uid
+        && incoming().weekKey == currentServerWeekKey()
+        && incoming().status == 'pending'
+        && incoming().resolvedWeekKey == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && userDocExists(request.auth.uid)
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(friendDocId(incoming().helperFriendCode)))
+        && exists(/databases/$(database)/documents/cosmicProfiles/$(incoming().helperFriendCode))
+        && get(/databases/$(database)/documents/cosmicProfiles/$(incoming().helperFriendCode)).data.ownerUid == incoming().helperUid;
+
+      allow update: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidStreakRescueRequest(incoming(), requestId)
+        && isRescueImmutableUnchanged()
+        && existing().status in ['pending', 'approved']
+        && incoming().updatedAt == request.time
+        && (
+          isRescueApproveAction(requestId)
+          || isRescueDeclineAction()
+          || isRescueClaimAction()
+          || isRescueCancelAction()
+        );
+
+      allow delete: if false;
+    }
+  }
+}
