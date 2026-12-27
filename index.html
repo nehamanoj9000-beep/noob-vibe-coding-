@@ -7,13 +7,26 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="theme-color" content="#080515" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("blame_tsuki_theme_v1");
+          var isDark = saved !== "light";
+          var root = document.documentElement;
+          root.classList.toggle("dark", isDark);
+          root.style.colorScheme = isDark ? "dark" : "light";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", isDark ? "#080515" : "#f4f0fc");
+        } catch (e) {}
+      })();
+    </script>
     <title>BLAME TSUKI ✦ Pixel Astrology Roast & 8-Ball</title>
     <meta
       name="description"
@@ -33,7 +46,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#080515] text-[#fefce8] antialiased selection:bg-[#c8ff2e] selection:text-[#0b071c]">
+  <body class="bg-[var(--tsuki-bg)] text-[var(--tsuki-ink)] antialiased selection:bg-[#c8ff2e] selection:text-[#0b071c]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

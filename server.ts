@@ -2050,6 +2050,405 @@ async function startServer() {
     }
   });
 
+  type MatchGenderCategory = "woman" | "man" | "non-binary";
+  type MatchOrientationCategory =
+    | "straight"
+    | "gay"
+    | "lesbian"
+    | "bisexual"
+    | "pansexual"
+    | "queer"
+    | "asexual"
+    | "unspecified_canonical";
+
+  interface LoveMatchRules {
+    userGenderCategory: "woman" | "man" | "non-binary" | "unspecified";
+    orientationMode:
+      | "straight"
+      | "lesbian"
+      | "gay"
+      | "bi_pan_queer"
+      | "ace_aro"
+      | "open_or_custom";
+    allowedMatchGenders: MatchGenderCategory[];
+    allowedOrientationsByMatchGender: Record<
+      MatchGenderCategory,
+      MatchOrientationCategory[]
+    >;
+    strictInstructions: string;
+    isAceOrAro: boolean;
+  }
+
+  const recentLoveMatches: string[] = [];
+
+  function recordRecentLoveMatch(name: string): void {
+    const cleaned = name.trim();
+    if (!cleaned) return;
+    const idx = recentLoveMatches.findIndex(
+      (item) => item.toLowerCase() === cleaned.toLowerCase()
+    );
+    if (idx !== -1) recentLoveMatches.splice(idx, 1);
+    recentLoveMatches.unshift(cleaned);
+    if (recentLoveMatches.length > 30) {
+      recentLoveMatches.length = 30;
+    }
+  }
+
+  function buildLoveMatchRules(
+    genderIdentity: string,
+    sexualOrientation: string
+  ): LoveMatchRules {
+    const g = genderIdentity.toLowerCase().trim();
+    const o = sexualOrientation.toLowerCase().trim();
+
+    let userGenderCategory: LoveMatchRules["userGenderCategory"] = "unspecified";
+    if (
+      /\b(trans woman|woman|female|girl|femme|lady|she\/her)\b/.test(g) &&
+      !/\b(non-binary|nonbinary|genderfluid|genderqueer|agender)\b/.test(g)
+    ) {
+      userGenderCategory = "woman";
+    } else if (
+      /\b(trans man|man|male|boy|guy|masc|he\/him)\b/.test(g) &&
+      !/\b(woman|female|non-binary|nonbinary|genderfluid|genderqueer|agender)\b/.test(
+        g
+      )
+    ) {
+      userGenderCategory = "man";
+    } else if (
+      /\b(non-binary|nonbinary|enby|genderqueer|genderfluid|agender|two-spirit|they\/them|bigender|demiboy|demigirl)\b/.test(
+        g
+      )
+    ) {
+      userGenderCategory = "non-binary";
+    }
+
+    const isAceOrAro = /\b(asexual|ace-spec|ace|aromantic|aro-spec|aro)\b/.test(
+      o
+    );
+    const isStraight = /\b(straight|heterosexual|heteroromantic)\b/.test(o);
+    const isLesbian = /\b(lesbian|sapphic|wlw)\b/.test(o);
+    const isGay = /\b(gay|homosexual|mlm|achillean)\b/.test(o) && !isLesbian;
+    const isBiPanQueer =
+      /\b(bisexual|bi|pansexual|pan|omnisexual|omni|queer|polysexual|fluid)\b/.test(
+        o
+      );
+
+    // 1. Straight / Heterosexual
+    if (isStraight) {
+      if (userGenderCategory === "woman") {
+        return {
+          userGenderCategory,
+          orientationMode: "straight",
+          allowedMatchGenders: ["man"],
+          allowedOrientationsByMatchGender: {
+            man: ["straight", "bisexual", "pansexual", "queer"],
+            woman: [],
+            "non-binary": [],
+          },
+          isAceOrAro,
+          strictInstructions: [
+            "USER IS A STRAIGHT WOMAN (attracted to MEN).",
+            "REQUIRED MATCH GENDER: MUST be a MAN (real man or fictional male character).",
+            "REQUIRED MATCH SEXUAL ORIENTATION: MUST be publicly/canonically STRAIGHT, BISEXUAL, or PANSEXUAL (genuinely attracted to women).",
+            "STRICTLY FORBIDDEN: NEVER pick a woman, NEVER pick a non-binary person, and NEVER pick a publicly gay man or canonically gay male character (e.g., never Jonathan Bailey, Matt Bomer, Freddie Mercury, Troye Sivan, Lil Nas X, Elton John, Andrew Scott, etc.).",
+          ].join("\n"),
+        };
+      }
+      if (userGenderCategory === "man") {
+        return {
+          userGenderCategory,
+          orientationMode: "straight",
+          allowedMatchGenders: ["woman"],
+          allowedOrientationsByMatchGender: {
+            woman: ["straight", "bisexual", "pansexual", "queer"],
+            man: [],
+            "non-binary": [],
+          },
+          isAceOrAro,
+          strictInstructions: [
+            "USER IS A STRAIGHT MAN (attracted to WOMEN).",
+            "REQUIRED MATCH GENDER: MUST be a WOMAN (real woman or fictional female character).",
+            "REQUIRED MATCH SEXUAL ORIENTATION: MUST be publicly/canonically STRAIGHT, BISEXUAL, or PANSEXUAL (genuinely attracted to men).",
+            "STRICTLY FORBIDDEN: NEVER pick a man, NEVER pick a non-binary person, and NEVER pick a publicly lesbian woman or canonically lesbian female character (e.g., never Chappell Roan, Renee Rapp, Ellen Page/Elliot Page, Hayley Kiyoko, Jodie Foster, Kristen Stewart, Sarah Paulson, etc.).",
+          ].join("\n"),
+        };
+      }
+      if (userGenderCategory === "non-binary") {
+        return {
+          userGenderCategory,
+          orientationMode: "straight",
+          allowedMatchGenders: ["woman", "man", "non-binary"],
+          allowedOrientationsByMatchGender: {
+            woman: ["bisexual", "pansexual", "queer"],
+            man: ["bisexual", "pansexual", "queer"],
+            "non-binary": ["bisexual", "pansexual", "queer"],
+          },
+          isAceOrAro,
+          strictInstructions: [
+            `USER IDENTIFIES AS "${genderIdentity}" WITH ORIENTATION "${sexualOrientation}".`,
+            "Pick a real or fictional person who is publicly/canonically BISEXUAL, PANSEXUAL, or QUEER so mutual attraction with a non-binary/gender-diverse person is authentic and respectful.",
+          ].join("\n"),
+        };
+      }
+    }
+
+    // 2. Lesbian (or Woman + Gay)
+    if (isLesbian || (isGay && userGenderCategory === "woman")) {
+      const allowedMatchGenders: MatchGenderCategory[] =
+        userGenderCategory === "non-binary"
+          ? ["woman", "non-binary"]
+          : ["woman"];
+      return {
+        userGenderCategory,
+        orientationMode: "lesbian",
+        allowedMatchGenders,
+        allowedOrientationsByMatchGender: {
+          woman: ["lesbian", "bisexual", "pansexual", "queer"],
+          "non-binary":
+            userGenderCategory === "non-binary"
+              ? ["lesbian", "bisexual", "pansexual", "queer"]
+              : [],
+          man: [],
+        },
+        isAceOrAro,
+        strictInstructions: [
+          `USER IS ${isLesbian ? "LESBIAN / SAPPHIC" : "A GAY WOMAN"} (attracted to WOMEN${
+            userGenderCategory === "non-binary" ? " / SAPPHIC FOLKS" : ""
+          }).`,
+          `REQUIRED MATCH GENDER: MUST be a WOMAN${
+            userGenderCategory === "non-binary" ? " or sapphic non-binary person" : ""
+          }.`,
+          "REQUIRED MATCH SEXUAL ORIENTATION: MUST be publicly out as LESBIAN, BISEXUAL, PANSEXUAL, or QUEER (or a canonically sapphic/wlw fictional woman like Vi, Caitlyn Kiramman, Korra, Asami Sato, Evelyn Hugo, Villanelle, Luz Noceda, Amity Blight, Marceline, Princess Bubblegum, etc., OR a real openly lesbian/bi/pan/queer woman like Janelle Monáe, Tessa Thompson, Hayley Kiyoko, Chappell Roan, Victoria Monét, Aubrey Plaza, Stephanie Beatriz, Kristen Stewart, Samira Wiley, King Princess, Kehlani, Cara Delevingne, Brandi Carlile, etc.).",
+          "STRICTLY FORBIDDEN: NEVER pick a man, NEVER pick a straight woman, and NEVER pick someone whose orientation is heterosexual or unconfirmed-straight!",
+        ].join("\n"),
+      };
+    }
+
+    // 3. Gay (Man / Non-binary / Unspecified)
+    if (isGay) {
+      const allowedMatchGenders: MatchGenderCategory[] =
+        userGenderCategory === "non-binary" ? ["man", "non-binary"] : ["man"];
+      return {
+        userGenderCategory,
+        orientationMode: "gay",
+        allowedMatchGenders,
+        allowedOrientationsByMatchGender: {
+          man: ["gay", "bisexual", "pansexual", "queer"],
+          "non-binary":
+            userGenderCategory === "non-binary"
+              ? ["gay", "bisexual", "pansexual", "queer"]
+              : [],
+          woman: [],
+        },
+        isAceOrAro,
+        strictInstructions: [
+          "USER IS GAY (attracted to MEN" +
+            (userGenderCategory === "non-binary" ? " / QUEER MASC FOLKS" : "") +
+            ").",
+          `REQUIRED MATCH GENDER: MUST be a MAN${
+            userGenderCategory === "non-binary" ? " or queer non-binary person" : ""
+          }.`,
+          "REQUIRED MATCH SEXUAL ORIENTATION: MUST be publicly out as GAY, BISEXUAL, PANSEXUAL, or QUEER (real openly gay/bi/queer men like Jonathan Bailey, Matt Bomer, Colman Domingo, Omar Apollo, Troye Sivan, Frank Ocean, Bowen Yang, Andrew Scott, Ricky Martin, Lil Nas X, Bad Bunny's queer-friendly peers, Luke Evans, Ben Whishaw, Dan Levy, Conrad Ricamora, OR canonically gay/bi fictional men like David Rose, Nick Nelson, Charlie Spring, Achilles, Patroclus, Victor Nikiforov, Yuuri Katsuki, Magnus Bane, Alec Lightwood, Raymond Holt, etc.).",
+          "STRICTLY FORBIDDEN: NEVER pick a woman, NEVER pick a straight man, and NEVER pick someone whose orientation is heterosexual!",
+        ].join("\n"),
+      };
+    }
+
+    // 4. Bisexual / Pansexual / Omnisexual / Queer
+    if (isBiPanQueer) {
+      if (userGenderCategory === "woman") {
+        return {
+          userGenderCategory,
+          orientationMode: "bi_pan_queer",
+          allowedMatchGenders: ["woman", "man", "non-binary"],
+          allowedOrientationsByMatchGender: {
+            woman: ["lesbian", "bisexual", "pansexual", "queer"],
+            man: ["straight", "bisexual", "pansexual", "queer"],
+            "non-binary": ["lesbian", "bisexual", "pansexual", "queer"],
+          },
+          isAceOrAro,
+          strictInstructions: [
+            `USER IS A ${genderIdentity.toUpperCase()} WHO IDENTIFIES AS ${sexualOrientation.toUpperCase()}.`,
+            "You may pick a woman, man, OR non-binary person, BUT MUTUAL ATTRACTION IS MANDATORY:",
+            "- If you pick a WOMAN: she MUST be publicly/canonically LESBIAN, BISEXUAL, PANSEXUAL, or QUEER (NEVER a straight woman!).",
+            "- If you pick a MAN: he MUST be publicly/canonically STRAIGHT, BISEXUAL, PANSEXUAL, or QUEER (NEVER a gay man!).",
+            "- If you pick a NON-BINARY person: they MUST be publicly/canonically attracted to women (bi/pan/queer/sapphic).",
+          ].join("\n"),
+        };
+      }
+      if (userGenderCategory === "man") {
+        return {
+          userGenderCategory,
+          orientationMode: "bi_pan_queer",
+          allowedMatchGenders: ["woman", "man", "non-binary"],
+          allowedOrientationsByMatchGender: {
+            woman: ["straight", "bisexual", "pansexual", "queer"],
+            man: ["gay", "bisexual", "pansexual", "queer"],
+            "non-binary": ["gay", "bisexual", "pansexual", "queer"],
+          },
+          isAceOrAro,
+          strictInstructions: [
+            `USER IS A ${genderIdentity.toUpperCase()} WHO IDENTIFIES AS ${sexualOrientation.toUpperCase()}.`,
+            "You may pick a woman, man, OR non-binary person, BUT MUTUAL ATTRACTION IS MANDATORY:",
+            "- If you pick a MAN: he MUST be publicly/canonically GAY, BISEXUAL, PANSEXUAL, or QUEER (NEVER a straight man!).",
+            "- If you pick a WOMAN: she MUST be publicly/canonically STRAIGHT, BISEXUAL, PANSEXUAL, or QUEER (NEVER a lesbian woman!).",
+            "- If you pick a NON-BINARY person: they MUST be publicly/canonically attracted to men (bi/pan/queer).",
+          ].join("\n"),
+        };
+      }
+      return {
+        userGenderCategory,
+        orientationMode: "bi_pan_queer",
+        allowedMatchGenders: ["woman", "man", "non-binary"],
+        allowedOrientationsByMatchGender: {
+          woman: ["bisexual", "pansexual", "queer"],
+          man: ["bisexual", "pansexual", "queer"],
+          "non-binary": ["bisexual", "pansexual", "queer"],
+        },
+        isAceOrAro,
+        strictInstructions: [
+          `USER IDENTIFIES AS "${genderIdentity}" AND "${sexualOrientation}".`,
+          "REQUIRED MATCH ORIENTATION: Pick a real or fictional icon who is publicly/canonically BISEXUAL, PANSEXUAL, or QUEER so they are genuinely, mutually compatible with the user regardless of gender.",
+        ].join("\n"),
+      };
+    }
+
+    // 5. Asexual / Aromantic
+    if (isAceOrAro) {
+      return {
+        userGenderCategory,
+        orientationMode: "ace_aro",
+        allowedMatchGenders: ["woman", "man", "non-binary"],
+        allowedOrientationsByMatchGender: {
+          woman: [
+            "asexual",
+            "bisexual",
+            "pansexual",
+            "queer",
+            "lesbian",
+            "straight",
+            "unspecified_canonical",
+          ],
+          man: [
+            "asexual",
+            "bisexual",
+            "pansexual",
+            "queer",
+            "gay",
+            "straight",
+            "unspecified_canonical",
+          ],
+          "non-binary": [
+            "asexual",
+            "bisexual",
+            "pansexual",
+            "queer",
+            "unspecified_canonical",
+          ],
+        },
+        isAceOrAro: true,
+        strictInstructions: [
+          `USER IDENTIFIES AS "${genderIdentity}" AND "${sexualOrientation}".`,
+          "Focus warmly on deep emotional, intellectual, aesthetic, or queerplatonic soul-chemistry — ZERO forced sexualized tropes!",
+          "Prefer canonically ace/aro icons (e.g., Todd Chavez, Saiki Kusuo, Alastor, Yasmin Benoit, Alice Oseman, Lilith Clawthorne, Sherlock Holmes, SpongeBob-free thoughtful icons like Caduceus Clay, Parvati Holcomb) OR warm deeply compatible soul-partner figures.",
+        ].join("\n"),
+      };
+    }
+
+    // 6. Demisexual / Questioning / Prefer not to say / Custom
+    const mutualWomanOrientations: MatchOrientationCategory[] =
+      userGenderCategory === "man"
+        ? ["straight", "bisexual", "pansexual", "queer"]
+        : userGenderCategory === "woman"
+        ? ["lesbian", "bisexual", "pansexual", "queer"]
+        : ["bisexual", "pansexual", "queer", "unspecified_canonical"];
+    const mutualManOrientations: MatchOrientationCategory[] =
+      userGenderCategory === "woman"
+        ? ["straight", "bisexual", "pansexual", "queer"]
+        : userGenderCategory === "man"
+        ? ["gay", "bisexual", "pansexual", "queer"]
+        : ["bisexual", "pansexual", "queer", "unspecified_canonical"];
+
+    return {
+      userGenderCategory,
+      orientationMode: "open_or_custom",
+      allowedMatchGenders: ["woman", "man", "non-binary"],
+      allowedOrientationsByMatchGender: {
+        woman:
+          userGenderCategory === "unspecified"
+            ? [
+                "straight",
+                "lesbian",
+                "bisexual",
+                "pansexual",
+                "queer",
+                "asexual",
+                "unspecified_canonical",
+              ]
+            : mutualWomanOrientations,
+        man:
+          userGenderCategory === "unspecified"
+            ? [
+                "straight",
+                "gay",
+                "bisexual",
+                "pansexual",
+                "queer",
+                "asexual",
+                "unspecified_canonical",
+              ]
+            : mutualManOrientations,
+        "non-binary": ["bisexual", "pansexual", "queer", "asexual"],
+      },
+      isAceOrAro,
+      strictInstructions: [
+        `USER GENDER IDENTITY: "${genderIdentity}". USER ORIENTATION: "${sexualOrientation}".`,
+        "Carefully respect BOTH the user's exact gender identity and exact sexual/romantic orientation.",
+        "Ensure TWO-WAY MUTUAL COMPATIBILITY: both the match's gender AND the match's publicly known/canonical sexual orientation must genuinely align with the user (for example, never match a woman with a gay man or a straight woman; never match a man with a lesbian woman or a straight man; when user is open/demisexual/custom, pick someone clearly bi/pan/queer or authentically attracted to the user's gender).",
+      ].join("\n"),
+    };
+  }
+
+  function validateLoveMatchCompatibility(
+    rawMatch: Record<string, unknown>,
+    rules: LoveMatchRules
+  ): { ok: boolean; reason?: string } {
+    const matchGender = String(rawMatch.match_gender || "").toLowerCase().trim() as MatchGenderCategory;
+    const matchOrientation = String(rawMatch.match_known_orientation || "")
+      .toLowerCase()
+      .trim() as MatchOrientationCategory;
+    const attractedToUser = Boolean(rawMatch.attracted_to_user_gender);
+
+    if (!rules.allowedMatchGenders.includes(matchGender)) {
+      return {
+        ok: false,
+        reason: `Chosen match gender "${matchGender}" is not allowed (must be one of: ${rules.allowedMatchGenders.join(
+          ", "
+        )}).`,
+      };
+    }
+
+    const allowedOrientations =
+      rules.allowedOrientationsByMatchGender[matchGender] ?? [];
+    if (!allowedOrientations.includes(matchOrientation)) {
+      return {
+        ok: false,
+        reason: `Chosen match (${matchGender}) has orientation "${matchOrientation}", which is NOT compatible with the user (must be one of: ${allowedOrientations.join(
+          ", "
+        )}).`,
+      };
+    }
+
+    if (!attractedToUser && !rules.isAceOrAro) {
+      return {
+        ok: false,
+        reason: "Match is not mutually attracted to the user's gender.",
+      };
+    }
+
+    return { ok: true };
+  }
+
   app.post("/api/love-life", async (req, res) => {
     try {
       const {
@@ -2064,7 +2463,7 @@ async function startServer() {
         moonDegree,
         risingDegree,
         genderIdentity = "Prefer not to say",
-        sexualOrientation = "Open / All genders",
+        sexualOrientation = "Questioning / Open",
         todayFormatted,
         todayKey,
         isReroll = false,
@@ -2087,7 +2486,7 @@ async function startServer() {
       const safeOrientation =
         typeof sexualOrientation === "string" && sexualOrientation.trim()
           ? sexualOrientation.trim().slice(0, 60)
-          : "Open / All genders";
+          : "Questioning / Open";
 
       const { safeTodayFormatted, safeTodayKey } = getSafeToday(
         todayFormatted,
@@ -2108,25 +2507,106 @@ async function startServer() {
         isReroll: Boolean(isReroll),
       });
 
+      const matchRules = buildLoveMatchRules(safeGender, safeOrientation);
+
+      const LOVE_RESPONSE_SCHEMA = {
+        type: "object",
+        properties: {
+          headline: { type: "string" },
+          love_quote: { type: "string" },
+          real_advice: { type: "string" },
+          green_flag: { type: "string" },
+          red_flag: { type: "string" },
+          match_sign: { type: "string", enum: [...ZODIAC_SIGNS] },
+          avoid_sign: { type: "string", enum: [...ZODIAC_SIGNS] },
+          romantic_match: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              entity_type: { type: "string", enum: ["REAL", "FICTIONAL"] },
+              match_gender: {
+                type: "string",
+                enum: ["woman", "man", "non-binary"],
+              },
+              match_known_orientation: {
+                type: "string",
+                enum: [
+                  "straight",
+                  "gay",
+                  "lesbian",
+                  "bisexual",
+                  "pansexual",
+                  "queer",
+                  "asexual",
+                  "unspecified_canonical",
+                ],
+              },
+              attracted_to_user_gender: { type: "boolean" },
+              background_check_note: { type: "string" },
+              wikipedia_title: { type: "string" },
+              franchise_or_show: { type: "string" },
+              origin: { type: "string" },
+              compatibility_percent: { type: "integer" },
+              why_you_click: { type: "string" },
+              date_vibe: { type: "string" },
+            },
+            required: [
+              "name",
+              "entity_type",
+              "match_gender",
+              "match_known_orientation",
+              "attracted_to_user_gender",
+              "background_check_note",
+              "wikipedia_title",
+              "franchise_or_show",
+              "origin",
+              "compatibility_percent",
+              "why_you_click",
+              "date_vibe",
+            ],
+          },
+        },
+        required: [
+          "headline",
+          "love_quote",
+          "real_advice",
+          "green_flag",
+          "red_flag",
+          "match_sign",
+          "avoid_sign",
+          "romantic_match",
+        ],
+      };
+
       const systemInstruction = [
         VOICE_AND_OBJECTIVITY_RULES,
         "Deliver a real-time daily Love Life forecast based on today's ACTUAL Venus and Moon transits to this person's natal chart.",
-        "OBJECTIVE BALANCE: Show both real romantic wins/chemistry AND honest watch-outs — never act like their love life is automatically doomed!",
-        "INCLUSIVE ROMANTIC MATCH RULES (CRITICAL): Respect the user's self-identified Gender Identity and Sexual/Romantic Orientation completely:",
-        "- Pick a REAL celebrity/public figure OR FICTIONAL character (from movies, TV, anime, books, music, games, history) who genuinely matches who they are attracted to today.",
-        "- If Lesbian / Sapphic: match with an iconic woman/femme real or fictional figure. If Gay (Man/Masc): match with an iconic man/masc real or fictional figure. If Straight Woman: match with a man. If Straight Man: match with a woman. If Bi/Pan/Queer/Omni/Questioning/Open: pick excitingly across genders. If Asexual / Aromantic / Ace-spec / Aro-spec: focus warmly on deep emotional, intellectual, aesthetic, or queerplatonic soul-chemistry without forcing sexualized tropes!",
+        "OBJECTIVE BALANCE: Show both real romantic wins/chemistry AND honest watch-outs — never act like their love life is automatically doomed.",
+        "ZERO-MISTAKE BACKGROUND CHECK ON GENDER & SEXUAL ORIENTATION (CRITICAL — GETTING THIS WRONG IS OFFENSIVE):",
+        "Before choosing a romantic_match (real celebrity/public figure OR fictional character), you MUST perform a careful factual background check of BOTH:",
+        "1. Their REAL-WORLD or CANONICAL gender identity (`match_gender`).",
+        "2. Their REAL-WORLD publicly known or CANONICAL sexual/romantic orientation (`match_known_orientation`).",
+        "3. Confirm TWO-WAY MUTUAL ATTRACTION (`attracted_to_user_gender: true`): the user must be attracted to the match's gender AND the match must be publicly/canonically attracted to the user's gender!",
+        "NEVER guess or assume a celebrity's orientation when you are unsure — pick ONLY well-known real people or iconic fictional characters whose gender identity AND sexual orientation are unmistakably known and 100% compatible with the rules below!",
+        "MANDATORY COMPATIBILITY RULES FOR THIS USER:",
+        matchRules.strictInstructions,
         "Return compact valid JSON matching the schema.",
       ].join("\n");
 
-      const userPrompt = [
+      const baseUserPrompt = [
         `Date: ${safeTodayFormatted} (${safeTodayKey})`,
         dossier.summaryBlock,
         `User Gender Identity: ${safeGender}`,
         `User Sexual / Romantic Orientation: ${safeOrientation}`,
-        `Suggested Match Pool Variety: ${dossier.celebPool}`,
+        recentLoveMatches.length > 0
+          ? `Recently shown matches (pick someone fresh instead): ${recentLoveMatches
+              .slice(0, 12)
+              .join(", ")}`
+          : "",
         isReroll
-          ? "Give a brand-new romantic match and super-crisp angle grounded in today's Venus/Moon transits."
-          : "Generate today's crisp, plain-English, funny daily love forecast + real or fictional romantic match.",
+          ? "Give a brand-new romantic match and crisp angle grounded in today's Venus/Moon transits."
+          : "Generate today's crisp, plain-English, funny daily love forecast + verified real or fictional romantic match.",
+        "Pick from globally recognizable film, TV, music, anime, books, or pop culture — prioritize 100% factual gender + orientation accuracy above all else.",
         "STRICT WORD BUDGETS (easy to skim in 3 seconds, zero vague fluff):",
         "- headline: 3-4 punchy words reflecting today's actual Venus/Moon vibe",
         "- love_quote: 1 short, hilarious blunt quote about love today (max 13 words)",
@@ -2135,81 +2615,66 @@ async function startServer() {
         "- red_flag: 1 concrete watch-out to dodge today (max 8 words)",
         "- match_sign: exact zodiac sign matching their energy today",
         "- avoid_sign: exact zodiac sign (different from match_sign) that clashes today",
-        "- romantic_match: object with { name, entity_type ('REAL'|'FICTIONAL'), wikipedia_title (exact Wikipedia page for THIS specific person or character, NEVER a series page), franchise_or_show (exact anime/TV/film/book title if FICTIONAL, empty string if REAL), origin (e.g. 'Howl\\'s Moving Castle · Anime' or 'South Korea · Actor'), compatibility_percent (84-99), why_you_click (1-2 crisp funny sentences, max 24 words total), date_vibe (1 short fun hangout vibe, max 9 words) }",
-      ].join("\n");
+        "- romantic_match: { name, entity_type ('REAL'|'FICTIONAL'), match_gender ('woman'|'man'|'non-binary'), match_known_orientation, attracted_to_user_gender (true), background_check_note (1 short factual verification sentence), wikipedia_title (exact Wikipedia page for THIS specific person or character, NEVER a series page), franchise_or_show (exact anime/TV/film/book title if FICTIONAL, empty string if REAL), origin (e.g. 'South Korea · Actor' or 'Arcane · Animated Series'), compatibility_percent (84-99), why_you_click (1-2 crisp funny sentences, max 24 words total), date_vibe (1 short fun hangout vibe, max 9 words) }",
+      ]
+        .filter(Boolean)
+        .join("\n");
 
       const ai = getAiClient();
-      const interaction = await ai.interactions.create({
-        model: FAST_MODEL,
-        input: userPrompt,
-        system_instruction: systemInstruction,
-        generation_config: {
-          thinking_level: "minimal",
-          temperature: 1.1,
-        },
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: {
-            type: "object",
-            properties: {
-              headline: { type: "string" },
-              love_quote: { type: "string" },
-              real_advice: { type: "string" },
-              green_flag: { type: "string" },
-              red_flag: { type: "string" },
-              match_sign: { type: "string", enum: [...ZODIAC_SIGNS] },
-              avoid_sign: { type: "string", enum: [...ZODIAC_SIGNS] },
-              romantic_match: {
-                type: "object",
-                properties: {
-                  name: { type: "string" },
-                  entity_type: { type: "string", enum: ["REAL", "FICTIONAL"] },
-                  wikipedia_title: { type: "string" },
-                  franchise_or_show: { type: "string" },
-                  origin: { type: "string" },
-                  compatibility_percent: { type: "integer" },
-                  why_you_click: { type: "string" },
-                  date_vibe: { type: "string" },
-                },
-                required: [
-                  "name",
-                  "entity_type",
-                  "wikipedia_title",
-                  "franchise_or_show",
-                  "origin",
-                  "compatibility_percent",
-                  "why_you_click",
-                  "date_vibe",
-                ],
-              },
-            },
-            required: [
-              "headline",
-              "love_quote",
-              "real_advice",
-              "green_flag",
-              "red_flag",
-              "match_sign",
-              "avoid_sign",
-              "romantic_match",
-            ],
-          },
-        },
-        store: false,
-      });
+      let parsed: Record<string, unknown> | null = null;
+      let retryFeedback = "";
 
-      const rawText = interaction.output_text?.trim();
-      if (!rawText) {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const promptInput = retryFeedback
+          ? `${baseUserPrompt}\n\nCRITICAL CORRECTION FROM PREVIOUS ATTEMPT (DO NOT REPEAT THIS MISTAKE): ${retryFeedback}\nChoose a DIFFERENT, 100% verified person or character who strictly satisfies every gender and sexual orientation rule above.`
+          : baseUserPrompt;
+
+        const interaction = await ai.interactions.create({
+          model: "gemini-helium",
+          input: promptInput,
+          system_instruction: systemInstruction,
+          generation_config: {
+            thinking_level: "low",
+          },
+          response_format: {
+            type: "text",
+            mime_type: "application/json",
+            schema: LOVE_RESPONSE_SCHEMA,
+          },
+          store: false,
+        });
+
+        const rawText = interaction.output_text?.trim();
+        if (!rawText) continue;
+
+        const candidate = JSON.parse(stripMarkdownFences(rawText)) as Record<
+          string,
+          unknown
+        >;
+        const rawMatchCandidate = (candidate.romantic_match ?? {}) as Record<
+          string,
+          unknown
+        >;
+        const check = validateLoveMatchCompatibility(
+          rawMatchCandidate,
+          matchRules
+        );
+        if (check.ok && String(rawMatchCandidate.name || "").trim()) {
+          parsed = candidate;
+          break;
+        }
+        retryFeedback = `${String(rawMatchCandidate.name || "Previous pick")} failed compatibility check: ${
+          check.reason || "gender/orientation mismatch"
+        }`;
+      }
+
+      if (!parsed) {
         return res.status(502).json({
-          error: "Cupid left Tsuki on read. Try again.",
+          error:
+            "Cupid could not verify an accurate match for your preferences right now. Tap New Read to try again.",
         });
       }
 
-      const parsed = JSON.parse(stripMarkdownFences(rawText)) as Record<
-        string,
-        unknown
-      >;
       const matchSign = ZODIAC_SIGNS.has(String(parsed.match_sign))
         ? String(parsed.match_sign)
         : "Libra";
@@ -2222,7 +2687,14 @@ async function startServer() {
             : "Gemini";
 
       const rawMatch = (parsed.romantic_match ?? {}) as Record<string, unknown>;
-      const matchName = String(rawMatch.name || "Howl Pendragon").trim();
+      const matchName = String(rawMatch.name || "").trim();
+      if (!matchName) {
+        return res.status(502).json({
+          error: "Cupid dropped the match name. Tap New Read to try again.",
+        });
+      }
+      recordRecentLoveMatch(matchName);
+
       const matchWiki = String(rawMatch.wikipedia_title || matchName).trim();
       const matchEntityType =
         rawMatch.entity_type === "FICTIONAL" ? "FICTIONAL" : "REAL";
@@ -2253,8 +2725,7 @@ async function startServer() {
           transit_note: `Venus in ${dossier.transits.venus.sign} · ${dossier.transits.moon.phase} in ${dossier.transits.moon.sign}`,
           romantic_match: {
             name: matchName,
-            entity_type:
-              rawMatch.entity_type === "FICTIONAL" ? "FICTIONAL" : "REAL",
+            entity_type: matchEntityType,
             origin: String(
               rawMatch.origin || portrait.description || "Certified Icon"
             ).trim(),

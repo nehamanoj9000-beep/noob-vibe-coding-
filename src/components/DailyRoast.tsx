@@ -35,20 +35,20 @@ function getAlignmentMeta(score?: number): {
     return {
       label: "FAVORABLE TRANSITS",
       badgeClass: "bg-[#c8ff2e] text-[#0b071c]",
-      scoreClass: "text-[#c8ff2e] border-[#c8ff2e]/60",
+      scoreClass: "text-accent-lime border-[#4d9900]/60 dark:border-[#c8ff2e]/60",
     };
   }
   if (val >= 46) {
     return {
       label: "MIXED SKY WEATHER",
       badgeClass: "bg-[#38f9ff] text-[#0b071c]",
-      scoreClass: "text-[#38f9ff] border-[#38f9ff]/60",
+      scoreClass: "text-accent-cyan border-[#0369a1]/60 dark:border-[#38f9ff]/60",
     };
   }
   return {
     label: "SPICY TRANSITS",
     badgeClass: "bg-[#ff2a55] text-white",
-    scoreClass: "text-[#ff4fd8] border-[#ff4fd8]/60",
+    scoreClass: "text-accent-pink border-[#be185d]/60 dark:border-[#ff4fd8]/60",
   };
 }
 
@@ -58,11 +58,15 @@ interface DailyRoastProps {
 }
 
 export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
-  const [entry, setEntry] = useState<CachedRoast | null>(null);
+  const [entry, setEntry] = useState<CachedRoast | null>(() =>
+    getCachedRoast(getTodayKey(), getChartSignature(profile))
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [isFromCache, setIsFromCache] = useState(false);
+  const [isFromCache, setIsFromCache] = useState(() =>
+    Boolean(getCachedRoast(getTodayKey(), getChartSignature(profile)))
+  );
   const [gifFailed, setGifFailed] = useState(false);
   const [retriedGif, setRetriedGif] = useState(false);
   const [shortDate] = useState(() =>
@@ -74,6 +78,13 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
   );
 
   const abortRef = useRef<AbortController | null>(null);
+  const gifAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      gifAbortRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     if (!isLoading) return;
@@ -84,13 +95,13 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
   }, [isLoading]);
 
   const hydrateMissingGif = useCallback(
-    async (target: CachedRoast, signal: AbortSignal) => {
+    async (target: CachedRoast, signal: AbortSignal): Promise<boolean> => {
       try {
         const res = await fetchGifFallback({
           query: target.roast.gif_search_query,
           signal,
         });
-        if (signal.aborted || !res.gifUrl) return;
+        if (signal.aborted || !res.gifUrl) return false;
         const updated: CachedRoast = {
           ...target,
           gifUrl: res.gifUrl,
@@ -101,8 +112,9 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
           prev && prev.generatedAt === target.generatedAt ? updated : prev
         );
         setGifFailed(false);
+        return true;
       } catch {
-        // Keep graceful fallback
+        return false;
       }
     },
     []
@@ -119,7 +131,7 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
 
       if (!isReroll) {
         const cached = getCachedRoast(dateKey, chartSignature);
-        if (cached && cached.roast.cosmic_win && cached.roast.cosmic_watchout) {
+        if (cached) {
           setEntry(cached);
           setIsFromCache(true);
           setIsLoading(false);
@@ -199,14 +211,13 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
       return;
     }
     setRetriedGif(true);
+    gifAbortRef.current?.abort();
     const controller = new AbortController();
-    void hydrateMissingGif(entry, controller.signal).then(() => {
-      setEntry((prev) => {
-        if (prev && prev.gifUrl === entry.gifUrl) {
-          setGifFailed(true);
-        }
-        return prev;
-      });
+    gifAbortRef.current = controller;
+    void hydrateMissingGif(entry, controller.signal).then((hydrated) => {
+      if (!controller.signal.aborted && !hydrated) {
+        setGifFailed(true);
+      }
     });
   }, [entry, retriedGif, hydrateMissingGif]);
 
@@ -214,13 +225,9 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
     const controller = new AbortController();
     abortRef.current?.abort();
     abortRef.current = controller;
-
-    const timer = window.setTimeout(() => {
-      void loadRoast(false, controller);
-    }, 0);
+    void loadRoast(false, controller);
 
     return () => {
-      window.clearTimeout(timer);
       controller.abort();
     };
   }, [loadRoast, cacheVersion]);
@@ -236,11 +243,11 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <FlamePixelIcon size={22} className="animate-float-bouncy" />
-            <span className="font-arcade text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#c8ff2e]">
+            <span className="font-arcade text-xs sm:text-[13px] font-bold uppercase tracking-wider text-accent-lime">
               {shortDate} ✦ REAL-TIME TRANSITS
             </span>
           </div>
-          <h2 className="font-display text-[24px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+          <h2 className="font-display text-[24px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-ink leading-[1.1] text-balance">
             Your Unfiltered Daily Horoscope
           </h2>
         </div>
@@ -273,7 +280,7 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
           role="alert"
           className="min-h-[320px] rounded-3xl pixel-panel p-8 flex flex-col items-center justify-center text-center space-y-4 animate-pop-in"
         >
-          <p className="text-[16px] font-bold text-[#ffb4c4] max-w-md leading-relaxed">
+          <p className="text-[16px] font-bold text-accent-rose max-w-md leading-relaxed">
             {error}
           </p>
           <button
@@ -296,13 +303,13 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
                   color="#38f9ff"
                   className="shrink-0 mt-0.5 sm:mt-0 animate-pixel-twinkle"
                 />
-                <span className="font-mono text-xs sm:text-[13px] font-bold text-[#e6dfff] line-clamp-2 sm:truncate leading-snug">
+                <span className="font-mono text-xs sm:text-[13px] font-bold text-ink-2 line-clamp-2 sm:truncate leading-snug">
                   {entry.roast.transit_summary}
                 </span>
               </div>
               {typeof entry.roast.alignment_score === "number" && (
                 <div className="flex items-center gap-3 shrink-0">
-                  <div className="hidden sm:block w-28 h-2.5 rounded-full bg-white/10 border border-white/15 overflow-hidden">
+                  <div className="hidden sm:block w-28 h-2.5 rounded-full bg-surface-chip border border-edge overflow-hidden">
                     <div
                       className="h-full bg-gradient-to-r from-[#ff4fd8] via-[#ffe45e] to-[#c8ff2e] meter-shimmer transition-all duration-700"
                       style={{ width: `${entry.roast.alignment_score}%` }}
@@ -329,29 +336,29 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
                     <span
                       className={`font-arcade uppercase tracking-wider ${
                         (entry.roast.alignment_score ?? 58) >= 68
-                          ? "text-[#c8ff2e]"
+                          ? "text-accent-lime"
                           : (entry.roast.alignment_score ?? 58) >= 46
-                            ? "text-[#38f9ff]"
-                            : "text-[#ff6b8a]"
+                            ? "text-accent-cyan"
+                            : "text-accent-rose"
                       }`}
                     >
                       ✦ {alignment.label}
                     </span>
-                    <span className="font-mono text-xs font-bold text-[#c7b9f5] uppercase">
+                    <span className="font-mono text-xs font-bold text-ink-muted uppercase">
                       {isFromCache ? "Today's Read" : "Live Transit Read"}
                     </span>
                   </div>
 
-                  <h3 className="font-display text-[23px] sm:text-[32px] lg:text-[36px] font-extrabold tracking-tight text-white leading-[1.14] text-balance">
+                  <h3 className="font-display text-[23px] sm:text-[32px] lg:text-[36px] font-extrabold tracking-tight text-ink leading-[1.14] text-balance">
                     {entry.roast.headline}
                   </h3>
 
-                  <p className="text-[15.5px] sm:text-[17.5px] font-medium text-[#f2edff] leading-[1.68]">
+                  <p className="text-[15.5px] sm:text-[17.5px] font-medium text-ink-2 leading-[1.68]">
                     {entry.roast.roast}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-white/12 flex items-center justify-between gap-2 text-xs font-mono text-[#c5b6f0]">
+                <div className="pt-4 border-t border-edge flex items-center justify-between gap-2 text-xs font-mono text-ink-muted">
                   <span>
                     Tailored for {profile.sunSign} Sun · {profile.moonSign} Moon ·{" "}
                     {profile.risingSign} Rising
@@ -367,8 +374,8 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
 
             <div className="lg:col-span-5 animate-stagger-3">
               {entry.gifUrl && !gifFailed ? (
-                <div className="h-full overflow-hidden rounded-[28px] glass-card border-[#38f9ff]/40 flex flex-col">
-                  <div className="relative flex-1 min-h-[260px] lg:min-h-[320px] bg-black/35 overflow-hidden">
+                <div className="h-full overflow-hidden rounded-[28px] glass-card border-[#0369a1]/30 dark:border-[#38f9ff]/40 flex flex-col">
+                  <div className="relative flex-1 min-h-[260px] lg:min-h-[320px] bg-black/15 dark:bg-black/35 overflow-hidden">
                     <img
                       src={entry.gifUrl}
                       alt={entry.gifTitle || entry.roast.gif_search_query}
@@ -377,11 +384,11 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
                       className="w-full h-full object-cover block transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="flex items-center justify-between px-5 py-3.5 bg-white/[0.05] border-t border-white/12 text-xs font-mono font-bold text-[#38f9ff]">
+                  <div className="flex items-center justify-between px-5 py-3.5 bg-surface-chip border-t border-edge text-xs font-mono font-bold text-accent-cyan">
                     <span className="truncate">
                       vibe: “{entry.roast.gif_search_query}”
                     </span>
-                    <span className="shrink-0 text-[#c8ff2e] ml-2">GIPHY</span>
+                    <span className="shrink-0 text-accent-lime ml-2">GIPHY</span>
                   </div>
                 </div>
               ) : (
@@ -389,18 +396,18 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
                   <div className="h-full flex flex-col items-center justify-center gap-4 rounded-[28px] glass-tint-cyan p-8 text-center min-h-[260px]">
                     <span
                       aria-hidden="true"
-                      className="flex h-20 w-20 items-center justify-center rounded-2xl glass-sub border-[#ffe45e]/55 text-[38px] animate-float-bouncy"
+                      className="flex h-20 w-20 items-center justify-center rounded-2xl glass-sub border-[#a16207]/45 dark:border-[#ffe45e]/55 text-[38px] animate-float-bouncy"
                     >
                       {moodBadge.emoji}
                     </span>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-center gap-1.5">
-                        <span className="font-display text-[18px] font-extrabold text-white">
+                        <span className="font-display text-[18px] font-extrabold text-ink">
                           {moodBadge.label}
                         </span>
                         <SparklePixelIcon size={13} color="#c8ff2e" />
                       </div>
-                      <p className="text-xs font-mono font-bold text-[#38f9ff]">
+                      <p className="text-xs font-mono font-bold text-accent-cyan">
                         mood: “{entry.roast.gif_search_query}”
                       </p>
                     </div>
@@ -413,37 +420,37 @@ export function DailyRoast({ profile, cacheVersion }: DailyRoastProps) {
           {/* Full-Width Uniform 4-Card Row: Liquid Tinted Glass Balance & Advice */}
           <div className="animate-stagger-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5 items-stretch">
             <div className="rounded-3xl glass-tint-cyan p-5 sm:p-6 flex flex-col gap-3 pixel-card-hover">
-              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#38f9ff]">
+              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-cyan">
                 ★ COSMIC WIN TODAY
               </span>
-              <p className="text-[15px] font-semibold text-[#eefdff] leading-relaxed">
+              <p className="text-[15px] font-semibold text-ink leading-relaxed">
                 {entry.roast.cosmic_win}
               </p>
             </div>
 
             <div className="rounded-3xl glass-tint-yellow p-5 sm:p-6 flex flex-col gap-3 pixel-card-hover">
-              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#ffe45e]">
+              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-yellow">
                 ⚠ REAL WATCH-OUT
               </span>
-              <p className="text-[15px] font-semibold text-[#fffbe8] leading-relaxed">
+              <p className="text-[15px] font-semibold text-ink leading-relaxed">
                 {entry.roast.cosmic_watchout}
               </p>
             </div>
 
             <div className="rounded-3xl glass-tint-lime p-5 sm:p-6 flex flex-col gap-3 pixel-card-hover">
-              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#c8ff2e]">
+              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-lime">
                 ✓ REAL ADVICE: DO
               </span>
-              <p className="text-[15px] font-semibold text-[#f6ffe8] leading-relaxed">
+              <p className="text-[15px] font-semibold text-ink leading-relaxed">
                 {entry.roast.do_quest}
               </p>
             </div>
 
             <div className="rounded-3xl glass-tint-pink p-5 sm:p-6 flex flex-col gap-3 pixel-card-hover">
-              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#ff7be2]">
+              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-pink">
                 ✕ REAL ADVICE: DON&apos;T
               </span>
-              <p className="text-[15px] font-semibold text-[#ffedfb] leading-relaxed">
+              <p className="text-[15px] font-semibold text-ink leading-relaxed">
                 {entry.roast.dont_quest}
               </p>
             </div>

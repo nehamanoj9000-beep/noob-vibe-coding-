@@ -384,6 +384,13 @@
           "maxLength": 128,
           "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
         },
+        "friendRequestId": {
+          "type": "string",
+          "description": "Optional FriendRequest document ID linking an approved two-way friend connection.",
+          "minLength": 0,
+          "maxLength": 64,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
+        },
         "name": {
           "type": "string",
           "minLength": 1,
@@ -514,6 +521,284 @@
         "sunDegree",
         "moonDegree",
         "risingDegree",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Two-party Cosmic Friend Code request. When accepted by the recipient, both parties' /users/{uid}/friends subcollections are atomically updated in the same batch.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderFriendCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "senderAvatarType": {
+          "type": "string",
+          "maxLength": 10,
+          "enum": ["icon", "upload"]
+        },
+        "senderAvatarIconId": {
+          "type": "string",
+          "maxLength": 32,
+          "enum": [
+            "derp_frog",
+            "tinfoil_cat",
+            "goblin_toast",
+            "crying_alien",
+            "chonky_duck",
+            "cursed_mushroom",
+            "chaotic_rat"
+          ]
+        },
+        "senderAvatarDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "senderSunSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "senderMoonSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "senderRisingSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "senderSunDegree": {
+          "type": "number"
+        },
+        "senderMoonDegree": {
+          "type": "number"
+        },
+        "senderRisingDegree": {
+          "type": "number"
+        },
+        "senderRelationshipTag": {
+          "type": "string",
+          "maxLength": 24,
+          "enum": [
+            "Bestie",
+            "Chaos Twin",
+            "Crush",
+            "Situationship",
+            "Work Wife",
+            "Sibling",
+            "Roommate"
+          ]
+        },
+        "recipientUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientFriendCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "recipientAvatarType": {
+          "type": "string",
+          "maxLength": 10,
+          "enum": ["icon", "upload"]
+        },
+        "recipientAvatarIconId": {
+          "type": "string",
+          "maxLength": 32,
+          "enum": [
+            "derp_frog",
+            "tinfoil_cat",
+            "goblin_toast",
+            "crying_alien",
+            "chonky_duck",
+            "cursed_mushroom",
+            "chaotic_rat"
+          ]
+        },
+        "recipientAvatarDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "recipientSunSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "recipientMoonSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "recipientRisingSign": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "Aries",
+            "Taurus",
+            "Gemini",
+            "Cancer",
+            "Leo",
+            "Virgo",
+            "Libra",
+            "Scorpio",
+            "Sagittarius",
+            "Capricorn",
+            "Aquarius",
+            "Pisces"
+          ]
+        },
+        "recipientSunDegree": {
+          "type": "number"
+        },
+        "recipientMoonDegree": {
+          "type": "number"
+        },
+        "recipientRisingDegree": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 16,
+          "enum": ["pending", "accepted", "declined", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderUid",
+        "senderFriendCode",
+        "senderName",
+        "senderAvatarType",
+        "senderAvatarIconId",
+        "senderAvatarDataUrl",
+        "senderSunSign",
+        "senderMoonSign",
+        "senderRisingSign",
+        "senderSunDegree",
+        "senderMoonDegree",
+        "senderRisingDegree",
+        "senderRelationshipTag",
+        "recipientUid",
+        "recipientFriendCode",
+        "recipientName",
+        "recipientAvatarType",
+        "recipientAvatarIconId",
+        "recipientAvatarDataUrl",
+        "recipientSunSign",
+        "recipientMoonSign",
+        "recipientRisingSign",
+        "recipientSunDegree",
+        "recipientMoonDegree",
+        "recipientRisingDegree",
+        "status",
         "createdAt",
         "updatedAt"
       ]
@@ -773,7 +1058,13 @@
       "schema": {
         "$ref": "#/entities/FriendConnection"
       },
-      "description": "Owner-only subcollection of added friends for personalized duo readings, vibe checks, and weekly streak rescues."
+      "description": "User's friends subcollection (owner read/write/delete, plus strictly gated atomic mirror create when a recipient approves the owner's pending FriendRequest)."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/FriendRequest"
+      },
+      "description": "Two-party Cosmic Friend Code requests. Accepting atomically updates both sender's and recipient's /users/{uid}/friends subcollections."
     },
     "/users/{userId}/streaks/{trackerId}": {
       "schema": {

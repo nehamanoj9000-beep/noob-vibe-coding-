@@ -366,18 +366,18 @@ export function ProfileSetup({
       >
         {/* First-Screen Account Creation / Returning User Sign-In Bar */}
         {isOnboarding && (
-          <div className="rounded-2xl glass-sub border-[#38f9ff]/35 p-3.5 sm:p-4">
+          <div className="rounded-2xl glass-sub border-[#0369a1]/30 dark:border-[#38f9ff]/35 p-3.5 sm:p-4">
             {user ? (
               <div className="flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#c8ff2e]/15 border border-[#c8ff2e]/50 text-[#c8ff2e]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#4d9900]/12 dark:bg-[#c8ff2e]/15 border border-[#4d9900]/40 dark:border-[#c8ff2e]/50 text-accent-lime">
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <span className="block font-arcade text-[10px] font-bold uppercase tracking-wider text-[#c8ff2e]">
+                    <span className="block font-arcade text-[10px] font-bold uppercase tracking-wider text-accent-lime">
                       ACCOUNT READY ✦ AUTO-SAVE ON
                     </span>
-                    <span className="block text-[12.5px] font-semibold text-white truncate">
+                    <span className="block text-[12.5px] font-semibold text-ink truncate">
                       {user.email}
                     </span>
                   </div>
@@ -385,7 +385,7 @@ export function ProfileSetup({
                 <button
                   type="button"
                   onClick={() => void signOutAccount()}
-                  className="shrink-0 min-h-[34px] rounded-xl px-2.5 py-1 text-[11px] font-bold text-[#c7b9f5] hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                  className="shrink-0 min-h-[34px] rounded-xl px-2.5 py-1 text-[11px] font-bold text-ink-muted hover:text-ink hover:bg-surface-chip-hover transition-colors cursor-pointer"
                 >
                   Switch
                 </button>
@@ -393,10 +393,10 @@ export function ProfileSetup({
             ) : (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-arcade text-[10.5px] font-bold uppercase tracking-wider text-[#38f9ff]">
+                  <span className="font-arcade text-[10.5px] font-bold uppercase tracking-wider text-accent-cyan">
                     ✦ SAVE YOUR CHART ONCE
                   </span>
-                  <span className="font-mono text-[10.5px] font-bold text-[#c7b9f5]">
+                  <span className="font-mono text-[10.5px] font-bold text-ink-muted">
                     Skip re-entering later
                   </span>
                 </div>
@@ -405,7 +405,7 @@ export function ProfileSetup({
                   type="button"
                   disabled={isAuthBusy}
                   onClick={() => void handleConnectAccountOnFirstScreen()}
-                  className="w-full min-h-[44px] flex items-center justify-center gap-2.5 rounded-xl bg-white/[0.94] hover:bg-white text-[#140d2d] px-4 py-2.5 text-[13.5px] font-extrabold shadow-[0_6px_20px_rgba(4,2,14,0.35)] transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                  className="w-full min-h-[44px] flex items-center justify-center gap-2.5 rounded-xl bg-white hover:bg-[#faf8ff] text-[#140d2d] border border-[#191038]/15 dark:border-transparent px-4 py-2.5 text-[13.5px] font-extrabold shadow-[0_6px_18px_rgba(32,18,74,0.12)] dark:shadow-[0_6px_20px_rgba(4,2,14,0.35)] transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
                 >
                   {isAuthBusy ? (
                     <Loader2 className="h-4 w-4 animate-spin text-[#140d2d]" />
@@ -434,16 +434,16 @@ export function ProfileSetup({
               <button
                 type="button"
                 onClick={() => setStep("identity")}
-                className="min-h-[36px] text-xs font-bold text-[#38f9ff] hover:underline cursor-pointer"
+                className="min-h-[36px] text-xs font-bold text-accent-cyan hover:underline cursor-pointer"
               >
                 Back to chart →
               </button>
             )}
           </div>
-          <h2 className="font-display text-[23px] sm:text-[27px] font-extrabold tracking-tight text-white leading-[1.15] text-balance">
+          <h2 className="font-display text-[23px] sm:text-[27px] font-extrabold tracking-tight text-ink leading-[1.15] text-balance">
             Who are we blaming today?
           </h2>
-          <p className="text-[13.5px] text-[#d2c5fa] font-medium leading-snug">
+          <p className="text-[13.5px] text-ink-muted font-medium leading-snug">
             Pick your name, goofy avatar, and spawn details once — Tsuki handles
             the Big Three math.
           </p>
@@ -455,11 +455,11 @@ export function ProfileSetup({
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="user-name-input"
-                className="font-arcade text-xs font-bold uppercase tracking-wider text-[#ff7be2]"
+                className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-pink"
               >
                 Your Name / Alias
               </label>
-              <span className="font-mono text-[11px] font-bold text-[#c7b9f5]">
+              <span className="font-mono text-[11px] font-bold text-ink-muted">
                 Shown to friends
               </span>
             </div>
@@ -470,7 +470,7 @@ export function ProfileSetup({
               onChange={(e) => setName(e.target.value)}
               placeholder="What should Tsuki call you? (e.g. Riya)"
               maxLength={BLUEPRINT_LIMITS.NAME_MAX}
-              className="pixel-input w-full rounded-xl px-3.5 py-2.5 text-[14.5px] font-semibold text-white placeholder:font-medium placeholder:text-[#8678b5]"
+              className="pixel-input w-full rounded-xl px-3.5 py-2.5 text-[14.5px] font-semibold text-ink placeholder:font-medium placeholder:text-ink-faint"
             />
           </div>
 
@@ -492,7 +492,7 @@ export function ProfileSetup({
             <div className="min-w-0">
               <label
                 htmlFor="birth-date-input"
-                className="block mb-1.5 font-arcade text-xs font-bold uppercase tracking-wider text-[#ffe45e]"
+                className="block mb-1.5 font-arcade text-xs font-bold uppercase tracking-wider text-accent-yellow"
               >
                 Date of Birth
               </label>
@@ -502,14 +502,14 @@ export function ProfileSetup({
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
                 required
-                className="pixel-input w-full min-w-0 rounded-xl px-3 py-2.5 text-[14px] font-mono font-bold text-white"
+                className="pixel-input w-full min-w-0 rounded-xl px-3 py-2.5 text-[14px] font-mono font-bold text-ink"
               />
             </div>
 
             <div className="min-w-0">
               <label
                 htmlFor="birth-time-input"
-                className="block mb-1.5 font-arcade text-xs font-bold uppercase tracking-wider text-[#38f9ff]"
+                className="block mb-1.5 font-arcade text-xs font-bold uppercase tracking-wider text-accent-cyan"
               >
                 Time of Birth
               </label>
@@ -519,7 +519,7 @@ export function ProfileSetup({
                 value={birthTime}
                 onChange={(e) => setBirthTime(e.target.value)}
                 required
-                className="pixel-input w-full min-w-0 rounded-xl px-3 py-2.5 text-[14px] font-mono font-bold text-white"
+                className="pixel-input w-full min-w-0 rounded-xl px-3 py-2.5 text-[14px] font-mono font-bold text-ink"
               />
             </div>
           </div>
@@ -528,19 +528,19 @@ export function ProfileSetup({
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="birth-place-input"
-                className="font-arcade text-xs font-bold uppercase tracking-wider text-[#c8ff2e]"
+                className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-lime"
               >
                 Place of Birth
               </label>
               {selectedCity && (
-                <span className="text-xs font-mono text-[#38f9ff]">
+                <span className="text-xs font-mono text-accent-cyan">
                   {selectedCity.timezone}
                 </span>
               )}
             </div>
 
             <div className="relative">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#ff4fd8]" />
+              <MapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-accent-pink" />
               <input
                 id="birth-place-input"
                 type="text"
@@ -558,7 +558,7 @@ export function ProfileSetup({
                 autoComplete="off"
                 maxLength={BLUEPRINT_LIMITS.BIRTH_PLACE_MAX}
                 required
-                className="pixel-input w-full rounded-xl pl-9 pr-3 py-2.5 text-[14px] font-semibold text-white placeholder:font-medium placeholder:text-[#8678b5]"
+                className="pixel-input w-full rounded-xl pl-9 pr-3 py-2.5 text-[14px] font-semibold text-ink placeholder:font-medium placeholder:text-ink-faint"
               />
             </div>
 
@@ -566,7 +566,7 @@ export function ProfileSetup({
               <ul
                 role="listbox"
                 aria-label="Matching birth cities"
-                className="absolute z-30 mt-1.5 w-full max-h-44 overflow-y-auto rounded-2xl glass-card-strong divide-y divide-white/10"
+                className="absolute z-30 mt-1.5 w-full max-h-44 overflow-y-auto rounded-2xl glass-card-strong divide-y divide-[var(--tsuki-border)]"
               >
                 {suggestions.map((city) => (
                   <li key={`${city.label}-${city.latitude}`}>
@@ -580,12 +580,12 @@ export function ProfileSetup({
                         setBirthPlace(city.label);
                         setDropdownOpen(false);
                       }}
-                      className="w-full text-left px-3.5 py-2.5 hover:bg-[#ff4fd8]/20 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-[#be185d]/10 dark:hover:bg-[#ff4fd8]/20 transition-colors cursor-pointer flex items-center justify-between gap-2"
                     >
-                      <span className="text-[13px] font-bold text-white truncate">
+                      <span className="text-[13px] font-bold text-ink truncate">
                         {city.label}
                       </span>
-                      <span className="shrink-0 text-xs font-mono text-[#c8ff2e]">
+                      <span className="shrink-0 text-xs font-mono text-accent-lime">
                         {city.timezone}
                       </span>
                     </button>
@@ -594,7 +594,7 @@ export function ProfileSetup({
               </ul>
             )}
 
-            <p className="mt-1.5 text-xs text-[#a696d6]">
+            <p className="mt-1.5 text-xs text-ink-faint">
               Used locally for exact latitude, longitude &amp; Rising sign math.
             </p>
           </div>
@@ -602,7 +602,7 @@ export function ProfileSetup({
           {activeError && (
             <p
               role="alert"
-              className="rounded-xl bg-[#ff2a55]/15 border-2 border-[#ff2a55] px-3.5 py-2.5 text-[13px] font-bold text-[#ffb4c4]"
+              className="rounded-xl glass-tint-red border-2 border-[#e11d48] dark:border-[#ff2a55] px-3.5 py-2.5 text-[13px] font-bold text-accent-rose"
             >
               {activeError}
             </p>
@@ -639,7 +639,7 @@ export function ProfileSetup({
             avatarDataUrl={avatarDataUrl}
             alt={name.trim() || "Your avatar"}
             size={isOnboarding ? 56 : 64}
-            className="border-[#c8ff2e]/50"
+            className="border-[#4d9900]/45 dark:border-[#c8ff2e]/50"
           />
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2">
@@ -647,14 +647,14 @@ export function ProfileSetup({
                 size={isOnboarding ? 18 : 20}
                 className="animate-float-bouncy shrink-0"
               />
-              <span className="font-arcade text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#c084fc] truncate">
+              <span className="font-arcade text-xs sm:text-[13px] font-bold uppercase tracking-wider text-accent-violet truncate">
                 {isOnboarding
                   ? "STEP 2/2 ✦ BIG THREE LOCKED"
                   : "MY CHART ✦ COSMIC RECEIPTS"}
               </span>
             </div>
             <h2
-              className={`font-display font-extrabold tracking-tight text-white leading-[1.1] flex items-center gap-2 ${
+              className={`font-display font-extrabold tracking-tight text-ink leading-[1.1] flex items-center gap-2 ${
                 isOnboarding
                   ? "text-[22px] sm:text-[28px]"
                   : "text-[24px] sm:text-[34px] lg:text-[40px]"
@@ -678,7 +678,7 @@ export function ProfileSetup({
           id="edit-birth-info-btn"
           type="button"
           onClick={() => setStep("birth")}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl glass-sub border-[#38f9ff]/45 px-4 py-2.5 text-xs sm:text-[13px] font-bold text-[#38f9ff] hover:bg-[#38f9ff]/18 hover:border-[#38f9ff]/80 transition-all cursor-pointer"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl glass-sub border-[#0369a1]/40 dark:border-[#38f9ff]/45 px-4 py-2.5 text-xs sm:text-[13px] font-bold text-accent-cyan hover:bg-[#0369a1]/10 dark:hover:bg-[#38f9ff]/18 hover:border-[#0369a1]/70 dark:hover:border-[#38f9ff]/80 transition-all cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4 stroke-[2.5]" />
           <span>{isOnboarding ? "Edit Details & Avatar" : "Edit Birth Info"}</span>
@@ -702,12 +702,12 @@ export function ProfileSetup({
                 className="animate-float-bouncy"
               />
             </div>
-            <span className="block font-arcade text-[10px] min-[390px]:text-[11px] sm:text-[13px] font-bold text-[#ffe45e] uppercase whitespace-nowrap">
+            <span className="block font-arcade text-[10px] min-[390px]:text-[11px] sm:text-[13px] font-bold text-accent-yellow uppercase whitespace-nowrap">
               SUN {ZODIAC_SYMBOLS[bigThree.sunSign]}
             </span>
             <span
               id="calculated-sun-sign"
-              className={`block mt-1 font-display font-extrabold tracking-tight text-white truncate ${
+              className={`block mt-1 font-display font-extrabold tracking-tight text-ink truncate ${
                 isOnboarding
                   ? "text-[13px] min-[390px]:text-[15px] sm:text-[19px]"
                   : "text-[13.5px] min-[390px]:text-[16px] sm:text-[24px] lg:text-[26px]"
@@ -728,12 +728,12 @@ export function ProfileSetup({
                 className="animate-float-bouncy"
               />
             </div>
-            <span className="block font-arcade text-[10px] min-[390px]:text-[11px] sm:text-[13px] font-bold text-[#38f9ff] uppercase whitespace-nowrap">
+            <span className="block font-arcade text-[10px] min-[390px]:text-[11px] sm:text-[13px] font-bold text-accent-cyan uppercase whitespace-nowrap">
               MOON {ZODIAC_SYMBOLS[bigThree.moonSign]}
             </span>
             <span
               id="calculated-moon-sign"
-              className={`block mt-1 font-display font-extrabold tracking-tight text-white truncate ${
+              className={`block mt-1 font-display font-extrabold tracking-tight text-ink truncate ${
                 isOnboarding
                   ? "text-[13px] min-[390px]:text-[15px] sm:text-[19px]"
                   : "text-[13.5px] min-[390px]:text-[16px] sm:text-[24px] lg:text-[26px]"
@@ -754,12 +754,12 @@ export function ProfileSetup({
                 className="animate-float-bouncy"
               />
             </div>
-            <span className="block font-arcade text-[10px] min-[390px]:text-[11px] sm:text-[13px] font-bold text-[#c8ff2e] uppercase whitespace-nowrap">
+            <span className="block font-arcade text-[10px] min-[390px]:text-[11px] sm:text-[13px] font-bold text-accent-lime uppercase whitespace-nowrap">
               RISING {ZODIAC_SYMBOLS[bigThree.risingSign]}
             </span>
             <span
               id="calculated-rising-sign"
-              className={`block mt-1 font-display font-extrabold tracking-tight text-white truncate ${
+              className={`block mt-1 font-display font-extrabold tracking-tight text-ink truncate ${
                 isOnboarding
                   ? "text-[13px] min-[390px]:text-[15px] sm:text-[19px]"
                   : "text-[13.5px] min-[390px]:text-[16px] sm:text-[24px] lg:text-[26px]"
@@ -773,7 +773,7 @@ export function ProfileSetup({
 
       {/* Workspace Account Sync, Friend Code & Sign-Out Card */}
       {!isOnboarding && (
-        <div className="animate-stagger-4 rounded-[26px] glass-card border-[#38f9ff]/30 p-5 sm:p-6 max-w-2xl space-y-4">
+        <div className="animate-stagger-4 rounded-[26px] glass-card border-[#0369a1]/25 dark:border-[#38f9ff]/30 p-5 sm:p-6 max-w-2xl space-y-4">
           {user ? (
             <>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -784,19 +784,19 @@ export function ProfileSetup({
                     avatarDataUrl={avatarDataUrl}
                     alt={name.trim() || "Profile avatar"}
                     size={52}
-                    className="border-[#c8ff2e]/50"
+                    className="border-[#4d9900]/45 dark:border-[#c8ff2e]/50"
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#c8ff2e]" />
-                      <span className="font-arcade text-[10.5px] font-bold uppercase tracking-wider text-[#c8ff2e]">
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent-lime" />
+                      <span className="font-arcade text-[10.5px] font-bold uppercase tracking-wider text-accent-lime">
                         ACCOUNT SYNCED ACROSS LOGINS
                       </span>
                     </div>
-                    <p className="mt-0.5 font-display text-[15px] font-extrabold text-white truncate">
+                    <p className="mt-0.5 font-display text-[15px] font-extrabold text-ink truncate">
                       {name.trim() || user.displayName || "Blame Tsuki Member"}
                     </p>
-                    <p className="text-xs font-mono text-[#c7b9f5] truncate">
+                    <p className="text-xs font-mono text-ink-muted truncate">
                       {user.email}
                     </p>
                   </div>
@@ -806,7 +806,7 @@ export function ProfileSetup({
                   id="account-signout-btn"
                   type="button"
                   onClick={() => void (onSignOut ? onSignOut() : signOutAccount())}
-                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl glass-sub border-[#ff4fd8]/45 px-4 py-2.5 text-xs sm:text-[13px] font-bold text-[#ffb4ec] hover:bg-[#ff4fd8]/15 hover:border-[#ff4fd8]/80 hover:text-white transition-all cursor-pointer shrink-0"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl glass-sub border-[#be185d]/40 dark:border-[#ff4fd8]/45 px-4 py-2.5 text-xs sm:text-[13px] font-bold text-accent-pink hover:bg-[#be185d]/10 dark:hover:bg-[#ff4fd8]/15 hover:border-[#be185d]/75 dark:hover:border-[#ff4fd8]/80 transition-all cursor-pointer shrink-0"
                 >
                   <LogOut className="h-4 w-4 shrink-0" />
                   <span>Sign Out</span>
@@ -816,10 +816,10 @@ export function ProfileSetup({
               {initialProfile?.friendCode && (
                 <div className="rounded-2xl glass-sub px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
                   <div>
-                    <span className="block font-arcade text-[10px] font-bold uppercase tracking-wider text-[#38f9ff]">
+                    <span className="block font-arcade text-[10px] font-bold uppercase tracking-wider text-accent-cyan">
                       YOUR COSMIC FRIEND CODE
                     </span>
-                    <span className="font-mono text-base font-extrabold tracking-widest text-white">
+                    <span className="font-mono text-base font-extrabold tracking-widest text-ink">
                       {initialProfile.friendCode}
                     </span>
                   </div>
@@ -827,7 +827,7 @@ export function ProfileSetup({
                     type="button"
                     data-sfx="custom"
                     onClick={() => void handleCopyFriendCode()}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#38f9ff]/15 border border-[#38f9ff]/45 px-3.5 py-1.5 text-xs font-bold text-[#38f9ff] hover:bg-[#38f9ff]/25 transition-colors cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#0369a1]/10 dark:bg-[#38f9ff]/15 border border-[#0369a1]/35 dark:border-[#38f9ff]/45 px-3.5 py-1.5 text-xs font-bold text-accent-cyan hover:bg-[#0369a1]/18 dark:hover:bg-[#38f9ff]/25 transition-colors cursor-pointer"
                   >
                     {copiedCode ? (
                       <>
@@ -847,10 +847,10 @@ export function ProfileSetup({
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1 min-w-0">
-                <span className="block font-arcade text-[11px] font-bold uppercase tracking-wider text-[#ffe45e]">
+                <span className="block font-arcade text-[11px] font-bold uppercase tracking-wider text-accent-yellow">
                   ✦ GUEST SESSION
                 </span>
-                <p className="text-[14px] font-semibold text-[#eee7ff] leading-snug">
+                <p className="text-[14px] font-semibold text-ink-2 leading-snug">
                   Connect a Google account to save your chart, avatar, friends,
                   and daily streaks across devices.
                 </p>
@@ -860,7 +860,7 @@ export function ProfileSetup({
                 type="button"
                 disabled={isAuthBusy}
                 onClick={() => void handleConnectGuestAccountInWorkspace()}
-                className="w-full sm:w-auto shrink-0 min-h-[44px] inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white/[0.94] hover:bg-white text-[#140d2d] px-4 py-2.5 text-[13px] font-extrabold shadow-[0_6px_20px_rgba(4,2,14,0.35)] transition-all cursor-pointer disabled:opacity-60"
+                className="w-full sm:w-auto shrink-0 min-h-[44px] inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white hover:bg-[#faf8ff] text-[#140d2d] border border-[#191038]/15 dark:border-transparent px-4 py-2.5 text-[13px] font-extrabold shadow-[0_6px_18px_rgba(32,18,74,0.12)] dark:shadow-[0_6px_20px_rgba(4,2,14,0.35)] transition-all cursor-pointer disabled:opacity-60"
               >
                 {isAuthBusy ? (
                   <Loader2 className="h-4 w-4 animate-spin text-[#140d2d]" />
@@ -891,11 +891,11 @@ export function ProfileSetup({
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="workspace-user-name-input"
-                  className="font-arcade text-xs font-bold uppercase tracking-wider text-[#ff7be2]"
+                  className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-pink"
                 >
                   Your Name / Alias
                 </label>
-                <span className="font-mono text-[11px] font-bold text-[#c7b9f5]">
+                <span className="font-mono text-[11px] font-bold text-ink-muted">
                   Shown to friends
                 </span>
               </div>
@@ -906,7 +906,7 @@ export function ProfileSetup({
                 onChange={(e) => setName(e.target.value)}
                 placeholder="What should Tsuki call you? (e.g. Riya)"
                 maxLength={BLUEPRINT_LIMITS.NAME_MAX}
-                className="pixel-input w-full rounded-2xl px-4 py-3 text-[15px] font-semibold text-white placeholder:font-medium placeholder:text-[#988ac4]"
+                className="pixel-input w-full rounded-2xl px-4 py-3 text-[15px] font-semibold text-ink placeholder:font-medium placeholder:text-ink-faint"
               />
             </div>
 
@@ -928,21 +928,21 @@ export function ProfileSetup({
           </>
         )}
 
-        <div className="rounded-2xl glass-sub px-3.5 sm:px-4 py-3 text-[12.5px] sm:text-[13px] font-mono text-[#d0c3f7] flex items-center justify-between gap-2">
+        <div className="rounded-2xl glass-sub px-3.5 sm:px-4 py-3 text-[12.5px] sm:text-[13px] font-mono text-ink-2 flex items-center justify-between gap-2">
           <span className="truncate">
             {birthDate} · {birthTime}
           </span>
-          <span className="shrink-0 text-[#38f9ff] truncate max-w-[140px] sm:max-w-[220px]">
+          <span className="shrink-0 text-accent-cyan truncate max-w-[140px] sm:max-w-[220px]">
             {(selectedCity?.label || birthPlace).split(",")[0]}
           </span>
         </div>
 
         {isOnboarding && user && (
-          <div className="rounded-2xl glass-tint-lime px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-[#f1ffda]">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#c8ff2e]" />
+          <div className="rounded-2xl glass-tint-lime px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-ink-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-accent-lime" />
             <span className="truncate">
               Saving permanently to{" "}
-              <strong className="text-white">{user.email}</strong>
+              <strong className="text-ink">{user.email}</strong>
             </span>
           </div>
         )}
@@ -950,7 +950,7 @@ export function ProfileSetup({
         {activeError && (
           <p
             role="alert"
-            className="rounded-xl bg-[#ff2a55]/15 border-2 border-[#ff2a55] px-3.5 py-2.5 text-[13px] font-bold text-[#ffb4c4]"
+            className="rounded-xl glass-tint-red border-2 border-[#e11d48] dark:border-[#ff2a55] px-3.5 py-2.5 text-[13px] font-bold text-accent-rose"
           >
             {activeError}
           </p>
@@ -1002,7 +1002,7 @@ export function ProfileSetup({
                 setCacheCleared(true);
                 window.setTimeout(() => setCacheCleared(false), 2200);
               }}
-              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl glass-sub px-5 py-3 text-xs sm:text-[13px] font-bold text-[#dcd1fc] hover:border-[#ffe45e]/60 hover:text-[#ffe45e] hover:bg-white/[0.08] transition-all cursor-pointer"
+              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl glass-sub px-5 py-3 text-xs sm:text-[13px] font-bold text-ink-2 hover:border-[#a16207]/60 dark:hover:border-[#ffe45e]/60 hover:text-accent-yellow hover:bg-surface-chip-hover transition-all cursor-pointer"
             >
               <Trash className="h-4 w-4 shrink-0" />
               <span>
@@ -1020,7 +1020,7 @@ export function ProfileSetup({
               id="continue-as-guest-btn"
               type="button"
               onClick={handleContinueAsGuest}
-              className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-[#b8a9e6] hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
+              className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink underline underline-offset-4 transition-colors cursor-pointer"
             >
               Continue as guest (won&apos;t save for next login)
             </button>

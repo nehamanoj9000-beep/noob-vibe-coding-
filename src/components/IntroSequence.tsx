@@ -18,8 +18,8 @@ interface IntroSequenceProps {
 }
 
 const TITLE_WORDS = [
-  { text: "BLAME", colorClass: "text-[#fffdf5]", baseDelay: 120 },
-  { text: "TSUKI", colorClass: "text-[#c8ff2e]", baseDelay: 420 },
+  { text: "BLAME", colorClass: "text-ink", baseDelay: 120 },
+  { text: "TSUKI", colorClass: "text-accent-violet dark:text-[#c8ff2e]", baseDelay: 420 },
 ];
 
 export function IntroSequence({
@@ -90,7 +90,7 @@ export function IntroSequence({
             className="absolute -bottom-5 -left-7 sm:-left-9 animate-pixel-twinkle"
           />
 
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl glass-card border-white/30 shadow-[0_0_48px_rgba(200,255,46,0.24),inset_0_1px_0_rgba(255,255,255,0.45)] animate-float-bouncy">
+          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl glass-card border-edge-strong shadow-[0_0_48px_rgba(200,255,46,0.24),inset_0_1px_0_rgba(255,255,255,0.45)] animate-float-bouncy">
             <TsukiMoonIcon size={58} />
           </div>
         </div>
@@ -106,7 +106,7 @@ export function IntroSequence({
                 <span
                   key={`${word.text}-${idx}`}
                   style={{ animationDelay: `${word.baseDelay + idx * 65}ms` }}
-                  className={`inline-block animate-intro-letter ${word.colorClass} drop-shadow-[0_6px_24px_rgba(255,79,216,0.48)]`}
+                  className={`inline-block animate-intro-letter ${word.colorClass} dark:drop-shadow-[0_6px_24px_rgba(255,79,216,0.48)]`}
                 >
                   {char}
                 </span>
@@ -125,11 +125,11 @@ export function IntroSequence({
         {/* Accompanying Message */}
         <p
           style={{ animationDelay: "920ms" }}
-          className="mt-5 sm:mt-6 max-w-lg font-display text-[17px] sm:text-[21px] font-bold text-[#efeaff] leading-snug text-balance animate-intro-fade-up"
+          className="mt-5 sm:mt-6 max-w-lg font-display text-[17px] sm:text-[21px] font-bold text-ink-2 leading-snug text-balance animate-intro-fade-up"
         >
           Tsuki built this for you so that she doesnt have to keep reading your
           birth charts{" "}
-          <span className="text-[#ffe45e]">(she is getting old)</span>
+          <span className="text-accent-yellow">(she is getting old)</span>
         </p>
 
         {/* Floating Continue Button + Returning User Sign-In */}
@@ -162,10 +162,10 @@ export function IntroSequence({
                   setSigningIn(false);
                 }
               }}
-              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-2xl glass-sub px-5 py-2.5 text-[13px] font-bold text-[#e9e0ff] hover:border-[#38f9ff]/60 hover:bg-white/[0.11] hover:text-white transition-all cursor-pointer disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-2xl glass-sub px-5 py-2.5 text-[13px] font-bold text-ink-2 hover:border-[#0284c7]/50 dark:hover:border-[#38f9ff]/60 hover:bg-surface-chip-hover hover:text-ink transition-all cursor-pointer disabled:opacity-60"
             >
               {signingIn ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#38f9ff]" />
+                <Loader2 className="h-4 w-4 animate-spin text-accent-cyan" />
               ) : (
                 <GoogleLogoIcon className="h-4 w-4 shrink-0" />
               )}
@@ -180,7 +180,7 @@ export function IntroSequence({
           {authError && (
             <p
               role="alert"
-              className="max-w-sm rounded-xl bg-[#ff2a55]/18 border border-[#ff2a55]/70 px-3.5 py-2 text-xs font-bold text-[#ffb4c4]"
+              className="max-w-sm rounded-xl bg-[#ff2a55]/14 dark:bg-[#ff2a55]/18 border border-[#be123c]/50 dark:border-[#ff2a55]/70 px-3.5 py-2 text-xs font-bold text-accent-rose"
             >
               {authError}
             </p>
@@ -200,12 +200,12 @@ export function IntroSequence({
           <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl glass-tint-pink animate-float-bouncy">
             <FlamePixelIcon size={34} />
           </div>
-          <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#ffe45e]">
+          <span className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-yellow">
             ⚠ LAST CHANCE
           </span>
         </div>
 
-        <h2 className="font-display text-[22px] sm:text-[29px] font-extrabold tracking-tight text-white leading-[1.22] text-balance">
+        <h2 className="font-display text-[22px] sm:text-[29px] font-extrabold tracking-tight text-ink leading-[1.22] text-balance">
           are you sure? you may hear things you dont want to hear.
         </h2>
 
@@ -259,14 +259,14 @@ export function IntroSequence({
 
       <h2
         className={`animate-reaction-stamp font-display text-[32px] sm:text-[38px] font-extrabold tracking-tight leading-tight ${
-          isNoThanks ? "text-[#ff7be2]" : "text-[#c8ff2e]"
+          isNoThanks ? "text-accent-pink" : "text-accent-lime"
         }`}
       >
         {isNoThanks ? "Tsuki doesnt care" : "ok if you say so lol"}
       </h2>
 
       {/* Snappy transition bar leading straight into birth details */}
-      <div className="mx-auto w-44 h-2 rounded-full bg-white/10 border border-white/15 overflow-hidden">
+      <div className="mx-auto w-44 h-2 rounded-full bg-surface-chip border border-edge overflow-hidden">
         <div
           className={`h-full w-full animate-intro-bar ${
             isNoThanks

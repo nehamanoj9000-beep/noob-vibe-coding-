@@ -137,7 +137,10 @@ export function DailySongPlayer({
   cacheVersion,
   desktopDockContainer = null,
 }: DailySongPlayerProps) {
-  const [entry, setEntry] = useState<CachedDailySong | null>(null);
+  const [initialAudio] = useState(() => loadAudioPrefs());
+  const [entry, setEntry] = useState<CachedDailySong | null>(() =>
+    getCachedDailySong(getTodayKey(), getChartSignature(profile))
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -147,8 +150,8 @@ export function DailySongPlayer({
   const [usingFallbackAudio, setUsingFallbackAudio] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(() => loadAudioPrefs().volume);
-  const [muted, setMuted] = useState(() => loadAudioPrefs().muted);
+  const [volume, setVolume] = useState(initialAudio.volume);
+  const [muted, setMuted] = useState(initialAudio.muted);
 
   const ytHostRef = useRef<HTMLDivElement | null>(null);
   const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
@@ -233,13 +236,9 @@ export function DailySongPlayer({
     abortRef.current?.abort();
     abortRef.current = controller;
     autoRetryCountRef.current = 0;
-
-    const timer = window.setTimeout(() => {
-      void loadSong(false, "", controller);
-    }, 0);
+    void loadSong(false, "", controller);
 
     return () => {
-      window.clearTimeout(timer);
       controller.abort();
     };
   }, [loadSong, cacheVersion]);
@@ -671,10 +670,10 @@ export function DailySongPlayer({
       id="sidebar-song-dock"
       className={`group relative overflow-hidden rounded-2xl glass-sub transition-all duration-200 ${
         isExpanded
-          ? "border-[#c8ff2e]/70 bg-white/[0.11] shadow-[0_0_24px_rgba(200,255,46,0.18)]"
+          ? "border-[#4d9900]/65 dark:border-[#c8ff2e]/70 bg-surface-chip-hover shadow-[0_0_24px_rgba(77,153,0,0.14)] dark:shadow-[0_0_24px_rgba(200,255,46,0.18)]"
           : isPlaying
-            ? "border-[#38f9ff]/45 hover:border-[#c8ff2e]/65 hover:bg-white/[0.09]"
-            : "hover:border-white/30 hover:bg-white/[0.08]"
+            ? "border-[#0369a1]/45 dark:border-[#38f9ff]/45 hover:border-[#4d9900]/60 dark:hover:border-[#c8ff2e]/65 hover:bg-surface-chip-hover"
+            : "hover:border-edge-strong hover:bg-surface-chip-hover"
       }`}
     >
       <div className="flex items-center gap-2.5 p-2.5">
@@ -691,7 +690,7 @@ export function DailySongPlayer({
           }
           className="flex flex-1 min-w-0 items-center gap-2.5 text-left cursor-pointer focus-visible:outline-none"
         >
-          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-white/25 bg-[#0b071c]/70 shadow-sm">
+          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-edge-strong bg-surface-inset shadow-sm">
             {entry?.song.artworkUrl && !artFailed ? (
               <img
                 src={entry.song.artworkUrl}
@@ -701,7 +700,7 @@ export function DailySongPlayer({
                 className="h-full w-full object-cover block"
               />
             ) : (
-              <div className="h-full w-full flex items-center justify-center bg-[#1b1140]/80">
+              <div className="h-full w-full flex items-center justify-center bg-[#ede4ff] dark:bg-[#1b1140]/80">
                 <MusicDiscPixelIcon size={20} />
               </div>
             )}
@@ -719,7 +718,7 @@ export function DailySongPlayer({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1">
-              <span className="font-arcade text-[9.5px] font-bold uppercase tracking-wider text-[#c8ff2e] truncate">
+              <span className="font-arcade text-[9.5px] font-bold uppercase tracking-wider text-accent-lime truncate">
                 {isLoading && !entry
                   ? "TUNING IN..."
                   : isPlaying
@@ -727,15 +726,17 @@ export function DailySongPlayer({
                     : "DAILY TRACK"}
               </span>
               <ChevronUp
-                className={`h-3 w-3 shrink-0 text-[#c7b9f5] transition-transform duration-200 ${
-                  isExpanded ? "rotate-180 text-[#c8ff2e]" : "group-hover:-translate-y-0.5"
+                className={`h-3 w-3 shrink-0 transition-transform duration-200 ${
+                  isExpanded
+                    ? "rotate-180 text-accent-lime"
+                    : "text-ink-muted group-hover:-translate-y-0.5"
                 }`}
               />
             </div>
-            <p className="mt-0.5 font-display text-[13px] font-extrabold text-white leading-tight truncate">
+            <p className="mt-0.5 font-display text-[13px] font-extrabold text-ink leading-tight truncate">
               {entry ? entry.song.trackName : "Curating vibe..."}
             </p>
-            <p className="text-[11px] font-medium text-[#b9abe6] leading-tight truncate">
+            <p className="text-[11px] font-medium text-ink-muted leading-tight truncate">
               {entry ? entry.song.artistName : "Tap for details"}
             </p>
           </div>
@@ -766,7 +767,7 @@ export function DailySongPlayer({
       </div>
 
       {/* Live Micro Progress Bar */}
-      <div className="h-[2.5px] w-full bg-white/10 overflow-hidden">
+      <div className="h-[2.5px] w-full bg-surface-chip-hover overflow-hidden">
         <div
           className="h-full bg-gradient-to-r from-[#38f9ff] via-[#ff4fd8] to-[#c8ff2e] transition-[width] duration-300"
           style={{ width: `${progressPercent}%` }}
@@ -808,14 +809,14 @@ export function DailySongPlayer({
 
       {/* Mobile: Compact interactive bottom-left glass dock (safe-area aware) */}
       {!isExpanded && (
-        <div className="md:hidden fixed mobile-mini-player-pos z-40 flex items-center gap-2 rounded-2xl glass-card-strong border-[#c8ff2e]/50 pl-2 pr-2 py-1.5">
+        <div className="md:hidden fixed mobile-mini-player-pos z-40 flex items-center gap-2 rounded-2xl glass-card-strong border-[#4d9900]/45 dark:border-[#c8ff2e]/50 pl-2 pr-2 py-1.5">
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
             aria-label="Open Daily Song details"
             className="flex min-h-[40px] items-center gap-2 min-w-0 text-left cursor-pointer"
           >
-            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-white/25 bg-[#0b071c]">
+            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-edge-strong bg-surface-inset">
               {entry?.song.artworkUrl && !artFailed ? (
                 <img
                   src={entry.song.artworkUrl}
@@ -831,10 +832,10 @@ export function DailySongPlayer({
               )}
             </div>
             <div className="min-w-0 max-w-[144px] min-[390px]:max-w-[170px]">
-              <span className="block font-arcade text-[9.5px] font-bold uppercase text-[#c8ff2e] leading-none">
+              <span className="block font-arcade text-[9.5px] font-bold uppercase text-accent-lime leading-none">
                 {isPlaying ? "Playing Track" : "Daily Track"}
               </span>
-              <span className="block mt-0.5 text-[12px] font-bold text-white truncate">
+              <span className="block mt-0.5 text-[12px] font-bold text-ink truncate">
                 {entry ? entry.song.trackName : "Loading vibe..."}
               </span>
             </div>
@@ -865,7 +866,7 @@ export function DailySongPlayer({
           <div
             aria-hidden="true"
             onClick={() => setIsExpanded(false)}
-            className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px]"
+            className="fixed inset-0 z-40 bg-black/25 dark:bg-black/35 backdrop-blur-[2px]"
           />
 
           <aside
@@ -874,14 +875,14 @@ export function DailySongPlayer({
             className="fixed mobile-song-sheet-pos left-3 right-3 sm:right-auto sm:left-4 md:left-[270px] lg:left-[294px] sm:w-[374px] max-w-[calc(100vw-24px)] z-50 rounded-[26px] glass-card-strong overflow-y-auto overscroll-contain animate-pop-in"
           >
             {/* Specular Glass Header Bar */}
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-3 bg-[#1c133a]/90 backdrop-blur-xl border-b border-white/14">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-3 bg-white/85 dark:bg-[#1c133a]/90 backdrop-blur-xl border-b border-edge">
               <div className="flex items-center gap-2 min-w-0">
                 <MusicDiscPixelIcon size={16} className="shrink-0" />
-                <span className="font-arcade text-[11px] font-bold uppercase text-[#c8ff2e] truncate">
+                <span className="font-arcade text-[11px] font-bold uppercase text-accent-lime truncate">
                   Daily Track ✦ {entry?.song.vibe_label ?? "Curating"}
                 </span>
                 {entry?.song.youtubeVideoId && !usingFallbackAudio && (
-                  <span className="shrink-0 font-mono text-[10px] font-bold uppercase text-[#38f9ff]">
+                  <span className="shrink-0 font-mono text-[10px] font-bold uppercase text-accent-cyan">
                     · FULL
                   </span>
                 )}
@@ -894,7 +895,7 @@ export function DailySongPlayer({
                   disabled={isLoading}
                   title="Swap today's curated track"
                   aria-label="Swap today's curated track"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl glass-sub text-[#38f9ff] hover:border-[#38f9ff]/70 hover:bg-white/[0.12] cursor-pointer disabled:opacity-50 transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl glass-sub text-accent-cyan hover:border-[#0369a1]/60 dark:hover:border-[#38f9ff]/70 hover:bg-surface-chip-hover cursor-pointer disabled:opacity-50 transition-colors"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
@@ -905,7 +906,7 @@ export function DailySongPlayer({
                   onClick={() => setIsExpanded(false)}
                   title="Close song details"
                   aria-label="Close song details"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl glass-sub text-[#d6caf8] hover:border-[#ff4fd8]/70 hover:text-white cursor-pointer transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl glass-sub text-ink-muted hover:border-[#be185d]/60 dark:hover:border-[#ff4fd8]/70 hover:text-ink cursor-pointer transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -916,17 +917,17 @@ export function DailySongPlayer({
             <div className="p-4 space-y-3.5">
               {isLoading && !entry ? (
                 <div className="flex items-center gap-3 py-2">
-                  <div className="h-16 w-16 rounded-2xl bg-white/10 animate-pulse shrink-0" />
+                  <div className="h-16 w-16 rounded-2xl bg-surface-chip-hover animate-pulse shrink-0" />
                   <div className="space-y-2 flex-1">
-                    <div className="h-4 w-3/4 rounded bg-white/15 animate-pulse" />
-                    <div className="h-3 w-1/2 rounded bg-white/10 animate-pulse" />
+                    <div className="h-4 w-3/4 rounded bg-surface-chip-hover animate-pulse" />
+                    <div className="h-3 w-1/2 rounded bg-surface-chip animate-pulse" />
                   </div>
                 </div>
               ) : entry ? (
                 <>
                   <div className="flex items-start gap-3.5">
                     {/* Luminous Glass Framed Album Cover */}
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-[#0b071c]/80 shadow-[0_8px_24px_rgba(4,2,14,0.5)]">
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-edge-strong bg-surface-inset shadow-[0_8px_24px_rgba(32,18,74,0.16)] dark:shadow-[0_8px_24px_rgba(4,2,14,0.5)]">
                       {entry.song.artworkUrl && !artFailed ? (
                         <img
                           src={entry.song.artworkUrl}
@@ -936,7 +937,7 @@ export function DailySongPlayer({
                           className="h-full w-full object-cover block"
                         />
                       ) : (
-                        <div className="h-full w-full flex items-center justify-center bg-[#1b1140]">
+                        <div className="h-full w-full flex items-center justify-center bg-[#ede4ff] dark:bg-[#1b1140]">
                           <MusicDiscPixelIcon size={32} />
                         </div>
                       )}
@@ -954,13 +955,13 @@ export function DailySongPlayer({
 
                     {/* Complete Song Info */}
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="font-display text-[17px] font-extrabold text-white leading-snug break-words">
+                      <p className="font-display text-[17px] font-extrabold text-ink leading-snug break-words">
                         {entry.song.trackName}
                       </p>
-                      <p className="text-[13px] font-semibold text-[#38f9ff] truncate">
+                      <p className="text-[13px] font-semibold text-accent-cyan truncate">
                         {entry.song.artistName}
                       </p>
-                      <p className="pt-0.5 text-[12.5px] font-medium text-[#e4dafc] leading-relaxed">
+                      <p className="pt-0.5 text-[12.5px] font-medium text-ink-2 leading-relaxed">
                         {entry.song.why_this_song}
                       </p>
                     </div>
@@ -968,7 +969,7 @@ export function DailySongPlayer({
 
                   {/* Full-Song Interactive Scrubber */}
                   <div className="flex items-center gap-2.5 pt-1">
-                    <span className="w-9 font-mono text-[11px] font-bold text-[#c7b9f5] tabular-nums">
+                    <span className="w-9 font-mono text-[11px] font-bold text-ink-muted tabular-nums">
                       {formatTime(currentTime)}
                     </span>
                     <input
@@ -985,19 +986,19 @@ export function DailySongPlayer({
                       aria-label="Song playback position"
                       className="tsuki-slider w-full disabled:opacity-40"
                     />
-                    <span className="w-9 text-right font-mono text-[11px] font-bold text-[#38f9ff] tabular-nums">
+                    <span className="w-9 text-right font-mono text-[11px] font-bold text-accent-cyan tabular-nums">
                       {duration > 0 ? formatTime(duration) : "--:--"}
                     </span>
                   </div>
 
                   {playError && (
-                    <p className="text-[11.5px] font-bold text-[#ffb4c4]">
+                    <p className="text-[11.5px] font-bold text-accent-rose">
                       {playError}
                     </p>
                   )}
 
                   {/* Playback & Volume Controls */}
-                  <div className="flex items-center gap-2.5 pt-3 border-t border-white/12">
+                  <div className="flex items-center gap-2.5 pt-3 border-t border-edge">
                     <button
                       id="song-play-pause-btn"
                       type="button"
@@ -1029,8 +1030,8 @@ export function DailySongPlayer({
                       title={muted ? "Unmute" : "Mute"}
                       className={`shrink-0 flex h-10 w-10 items-center justify-center rounded-xl glass-sub transition-colors cursor-pointer ${
                         muted
-                          ? "bg-[#ff2a55]/30 border-[#ff2a55]/70 text-white"
-                          : "text-[#ffe45e] hover:border-[#ffe45e]/60"
+                          ? "bg-[#e11d48] dark:bg-[#ff2a55]/30 border-[#e11d48] dark:border-[#ff2a55]/70 text-white"
+                          : "text-accent-yellow hover:border-[#a16207]/60 dark:hover:border-[#ffe45e]/60"
                       }`}
                     >
                       {muted || volume === 0 ? (
@@ -1053,14 +1054,14 @@ export function DailySongPlayer({
                         aria-label="Song volume"
                         className="tsuki-slider w-full"
                       />
-                      <span className="shrink-0 w-9 text-right font-mono text-[11px] font-bold text-[#c8ff2e] tabular-nums">
+                      <span className="shrink-0 w-9 text-right font-mono text-[11px] font-bold text-accent-lime tabular-nums">
                         {displayVolumePercent}%
                       </span>
                     </div>
                   </div>
                 </>
               ) : (
-                <p className="text-[13px] text-[#c7b9f5]">
+                <p className="text-[13px] text-ink-muted">
                   No track loaded yet. Tap refresh to tune in.
                 </p>
               )}

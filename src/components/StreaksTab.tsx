@@ -380,11 +380,11 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
       {/* Header & Streak Flame KPI Strip */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-arcade font-bold uppercase tracking-wider text-[#ff9f1c]">
+          <div className="flex items-center gap-2 text-xs font-arcade font-bold uppercase tracking-wider text-accent-amber">
             <Flame className="h-4 w-4" />
             <span>DAILY STREAKS · WEEKLY BUILDS · MONTHLY COLLECTIONS</span>
           </div>
-          <h2 className="font-display text-[26px] sm:text-[36px] lg:text-[42px] font-extrabold tracking-tight text-white leading-[1.08] flex items-center gap-2.5 text-balance">
+          <h2 className="font-display text-[26px] sm:text-[36px] lg:text-[42px] font-extrabold tracking-tight text-ink leading-[1.08] flex items-center gap-2.5 text-balance">
             <span>Streak Calendar &amp; Workshop</span>
             <SparklePixelIcon
               size={20}
@@ -392,7 +392,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
               className="shrink-0 animate-pixel-twinkle"
             />
           </h2>
-          <p className="text-[14.5px] sm:text-[15.5px] text-[#d4c8fa] max-w-2xl leading-relaxed">
+          <p className="text-[14.5px] sm:text-[15.5px] text-ink-muted max-w-2xl leading-relaxed">
             Open Blame Tsuki every day to keep your flame alive, build weekly
             objects into monthly collections, or ask an added friend to rescue a
             lost weekly streak.
@@ -404,16 +404,16 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
           type="button"
           data-sfx="custom"
           onClick={handleInspectSparkle}
-          className="self-start lg:self-auto rounded-2xl glass-tint-lime px-4 py-3 text-left flex items-center gap-3 cursor-pointer hover:brightness-110 transition-all"
+          className="self-start lg:self-auto rounded-2xl glass-tint-lime px-4 py-3 text-left flex items-center gap-3 cursor-pointer hover:brightness-105 dark:hover:brightness-110 transition-all"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#c8ff2e]/20 border border-[#c8ff2e]/60">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4d9900]/14 dark:bg-[#c8ff2e]/20 border border-[#4d9900]/40 dark:border-[#c8ff2e]/60">
             <FlamePixelIcon size={20} className="animate-float-bouncy" />
           </div>
           <div className="min-w-0">
-            <span className="block font-arcade text-[10px] font-bold uppercase tracking-wider text-[#c8ff2e]">
+            <span className="block font-arcade text-[10px] font-bold uppercase tracking-wider text-accent-lime">
               TODAY&apos;S PART UNLOCKED ✦
             </span>
-            <span className="block text-sm font-extrabold text-white truncate">
+            <span className="block text-sm font-extrabold text-ink truncate">
               {todayPartInfo.partName}
             </span>
           </div>
@@ -426,20 +426,20 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
           {approvedRescues.map((req) => (
             <div
               key={req.id}
-              className="rounded-3xl glass-tint-lime border-[#c8ff2e]/75 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_12px_32px_rgba(200,255,46,0.2)]"
+              className="rounded-3xl glass-tint-lime border-[#4d9900]/55 dark:border-[#c8ff2e]/75 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_12px_32px_rgba(77,153,0,0.14)] dark:shadow-[0_12px_32px_rgba(200,255,46,0.2)]"
             >
               <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#c8ff2e]/20 border border-[#c8ff2e]/70 text-[#c8ff2e]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#4d9900]/14 dark:bg-[#c8ff2e]/20 border border-[#4d9900]/45 dark:border-[#c8ff2e]/70 text-accent-lime">
                   <ShieldCheck className="h-6 w-6" />
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <div className="text-xs font-mono font-bold text-[#c8ff2e]">
+                  <div className="text-xs font-mono font-bold text-accent-lime">
                     Streak Rescue Approved · {req.buildWeekLabel}
                   </div>
-                  <h3 className="font-display text-lg sm:text-xl font-extrabold text-white">
+                  <h3 className="font-display text-lg sm:text-xl font-extrabold text-ink">
                     {req.helperName} saved your {req.objectName} streak!
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#e4f9b0]">
+                  <p className="text-xs sm:text-sm text-ink-2">
                     Ready to restore {req.missedDates.length} missed{" "}
                     {req.missedDates.length === 1 ? "day" : "days"} and unlock
                     those missing parts.
@@ -472,17 +472,17 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
 
       {/* Incoming Friend Rescue Requests Teaser (When Friends Need YOUR Help) */}
       {pendingIncomingCount > 0 && onOpenFriendsTab && (
-        <div className="rounded-3xl glass-tint-cyan border-[#38f9ff]/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop-in">
+        <div className="rounded-3xl glass-tint-cyan border-[#0369a1]/45 dark:border-[#38f9ff]/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop-in">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#38f9ff]/20 border border-[#38f9ff]/60 text-[#38f9ff]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0369a1]/12 dark:bg-[#38f9ff]/20 border border-[#0369a1]/40 dark:border-[#38f9ff]/60 text-accent-cyan">
               <HeartHandshake className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-mono font-bold text-[#38f9ff]">
+              <div className="text-xs font-mono font-bold text-accent-cyan">
                 Friend Streak SOS · You have {restoreQuota.remaining}/2 restores
                 left this week
               </div>
-              <p className="font-display text-base font-extrabold text-white">
+              <p className="font-display text-base font-extrabold text-ink">
                 {pendingIncomingCount}{" "}
                 {pendingIncomingCount === 1 ? "friend needs" : "friends need"}{" "}
                 you to restore their weekly streak
@@ -503,54 +503,54 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
       {/* 4-Column Streak Metric Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="animate-stagger-1 rounded-3xl glass-tint-yellow p-4 sm:p-5">
-          <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-[#ffe45e]">
+          <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-accent-yellow">
             ACTIVE STREAK
           </span>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+            <span className="font-mono text-3xl sm:text-4xl font-extrabold text-ink tabular-nums">
               {streakData.currentStreak}
             </span>
-            <span className="text-xs font-bold text-[#ffe45e]">
+            <span className="text-xs font-bold text-accent-yellow">
               {streakData.currentStreak === 1 ? "day" : "days"} 🔥
             </span>
           </div>
         </div>
 
         <div className="animate-stagger-2 rounded-3xl glass-tint-pink p-4 sm:p-5">
-          <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-[#ff79e2]">
+          <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-accent-pink">
             BEST STREAK
           </span>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+            <span className="font-mono text-3xl sm:text-4xl font-extrabold text-ink tabular-nums">
               {streakData.longestStreak}
             </span>
-            <span className="text-xs font-bold text-[#ffb4ec]">
+            <span className="text-xs font-bold text-accent-pink">
               {streakData.longestStreak === 1 ? "day" : "days"}
             </span>
           </div>
         </div>
 
         <div className="animate-stagger-3 rounded-3xl glass-tint-cyan p-4 sm:p-5">
-          <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-[#38f9ff]">
+          <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-accent-cyan">
             FRIEND RESTORES LEFT
           </span>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+            <span className="font-mono text-3xl sm:text-4xl font-extrabold text-ink tabular-nums">
               {restoreQuota.remaining}/2
             </span>
-            <span className="text-xs font-bold text-[#9cfbff]">this week</span>
+            <span className="text-xs font-bold text-accent-cyan">this week</span>
           </div>
         </div>
 
         <div className="animate-stagger-4 rounded-3xl glass-tint-lime p-4 sm:p-5">
-          <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-[#c8ff2e]">
+          <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-accent-lime">
             MONTHLY SET
           </span>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+            <span className="font-mono text-3xl sm:text-4xl font-extrabold text-ink tabular-nums">
               {monthProgress.builtObjectsCount}/4
             </span>
-            <span className="text-xs font-bold text-[#e2ff99]">
+            <span className="text-xs font-bold text-accent-lime">
               objects built
             </span>
           </div>
@@ -563,8 +563,8 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
         <div className="lg:col-span-7 rounded-[28px] glass-card p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <CalendarIcon className="h-5 w-5 text-[#38f9ff]" />
-              <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white">
+              <CalendarIcon className="h-5 w-5 text-accent-cyan" />
+              <h3 className="font-display text-xl sm:text-2xl font-extrabold text-ink">
                 {monthProgress.monthLabel}
               </h3>
             </div>
@@ -575,7 +575,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                   type="button"
                   data-sfx="custom"
                   onClick={handleJumpToday}
-                  className="min-h-[38px] rounded-xl glass-sub px-3 py-1.5 text-xs font-bold text-[#c8ff2e] hover:bg-white/[0.1] cursor-pointer"
+                  className="min-h-[38px] rounded-xl glass-sub px-3 py-1.5 text-xs font-bold text-accent-lime hover:bg-surface-chip-hover cursor-pointer"
                 >
                   Today
                 </button>
@@ -585,7 +585,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                 aria-label="Previous month"
                 data-sfx="custom"
                 onClick={handlePrevMonth}
-                className="flex h-10 w-10 items-center justify-center rounded-xl glass-sub text-[#e6defc] hover:text-white hover:border-white/35 cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-xl glass-sub text-ink-2 hover:text-ink hover:border-edge-strong cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -594,7 +594,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                 aria-label="Next month"
                 data-sfx="custom"
                 onClick={handleNextMonth}
-                className="flex h-10 w-10 items-center justify-center rounded-xl glass-sub text-[#e6defc] hover:text-white hover:border-white/35 cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-xl glass-sub text-ink-2 hover:text-ink hover:border-edge-strong cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -606,7 +606,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
             {WEEKDAY_HEADERS.map((wd) => (
               <span
                 key={wd}
-                className="font-arcade text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#a798d6] py-1"
+                className="font-arcade text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-ink-faint py-1"
               >
                 {wd}
               </span>
@@ -640,17 +640,17 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                   }`}
                   className={`relative aspect-square min-h-[42px] rounded-xl sm:rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
                     cell.restored
-                      ? "bg-gradient-to-br from-[#38f9ff]/32 via-[#c8ff2e]/26 to-[#ff4fd8]/20 border-[#38f9ff]/80 text-white shadow-[0_4px_14px_rgba(56,249,255,0.22)]"
+                      ? "bg-gradient-to-br from-[#0284c7]/20 via-[#65a30d]/16 to-[#db2777]/14 dark:from-[#38f9ff]/32 dark:via-[#c8ff2e]/26 dark:to-[#ff4fd8]/20 border-[#0369a1]/65 dark:border-[#38f9ff]/80 text-ink shadow-[0_4px_14px_rgba(3,105,161,0.14)] dark:shadow-[0_4px_14px_rgba(56,249,255,0.22)]"
                       : cell.checkedIn
-                      ? "bg-gradient-to-br from-[#ff9f1c]/35 via-[#ff4fd8]/25 to-[#c8ff2e]/20 border-[#ffe45e]/75 text-white shadow-[0_4px_14px_rgba(255,159,28,0.22)]"
+                      ? "bg-gradient-to-br from-[#f59e0b]/24 via-[#ec4899]/16 to-[#84cc16]/16 dark:from-[#ff9f1c]/35 dark:via-[#ff4fd8]/25 dark:to-[#c8ff2e]/20 border-[#b45309]/55 dark:border-[#ffe45e]/75 text-ink shadow-[0_4px_14px_rgba(180,83,9,0.14)] dark:shadow-[0_4px_14px_rgba(255,159,28,0.22)]"
                       : cell.isToday
-                      ? "bg-[#38f9ff]/15 border-[#38f9ff]/75 text-white"
+                      ? "bg-[#0369a1]/12 dark:bg-[#38f9ff]/15 border-[#0369a1]/60 dark:border-[#38f9ff]/75 text-ink"
                       : cell.isFuture
-                      ? "bg-white/[0.02] border-white/[0.07] text-[#7c6ea8]"
-                      : "bg-white/[0.04] border-white/[0.1] text-[#b9abe8] hover:border-white/30"
+                      ? "bg-surface-chip/50 border-edge text-ink-faint"
+                      : "bg-surface-chip border-edge text-ink-muted hover:border-edge-strong"
                   } ${
                     isSelected
-                      ? "ring-2 ring-[#c8ff2e] ring-offset-1 ring-offset-[#0b071c] scale-[1.04] z-10"
+                      ? "ring-2 ring-[#4d9900] dark:ring-[#c8ff2e] ring-offset-1 ring-offset-white dark:ring-offset-[#0b071c] scale-[1.04] z-10"
                       : ""
                   }`}
                 >
@@ -674,7 +674,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                   ) : isBonusDay ? (
                     <span
                       aria-hidden="true"
-                      className="text-[9px] font-arcade text-[#c084fc] leading-none"
+                      className="text-[9px] font-arcade text-accent-violet leading-none"
                     >
                       ★
                     </span>
@@ -694,7 +694,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
           {/* Selected Day Part Detail Strip */}
           <div className="rounded-2xl glass-sub p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#c5b6f2]">
+              <div className="flex items-center gap-2 text-xs font-mono text-ink-muted">
                 <span>{selectedDayKey}</span>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -705,12 +705,12 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                       }/7`}
                 </span>
               </div>
-              <p className="font-display text-base font-extrabold text-white truncate">
+              <p className="font-display text-base font-extrabold text-ink truncate">
                 {selectedDayPart.partName}
               </p>
-              <p className="text-xs text-[#c7b9f5]">
+              <p className="text-xs text-ink-muted">
                 Builds toward{" "}
-                <span className="font-bold text-[#ffe45e]">
+                <span className="font-bold text-accent-yellow">
                   {selectedDayPart.weekSpec.name}
                 </span>
               </p>
@@ -718,17 +718,17 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
 
             <div className="shrink-0">
               {isSelectedDayRestored ? (
-                <span className="inline-flex items-center gap-1.5 font-arcade text-xs font-bold uppercase text-[#38f9ff]">
+                <span className="inline-flex items-center gap-1.5 font-arcade text-xs font-bold uppercase text-accent-cyan">
                   <ShieldCheck className="h-4 w-4" />
                   <span>Restored by Friend</span>
                 </span>
               ) : isSelectedDayCheckedIn ? (
-                <span className="inline-flex items-center gap-1.5 font-arcade text-xs font-bold uppercase text-[#c8ff2e]">
+                <span className="inline-flex items-center gap-1.5 font-arcade text-xs font-bold uppercase text-accent-lime">
                   <Check className="h-4 w-4 stroke-[3]" />
                   <span>Collected</span>
                 </span>
               ) : selectedDayKey > todayKey ? (
-                <span className="inline-flex items-center gap-1.5 font-arcade text-xs font-bold uppercase text-[#38f9ff]">
+                <span className="inline-flex items-center gap-1.5 font-arcade text-xs font-bold uppercase text-accent-cyan">
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Open App That Day</span>
                 </span>
@@ -741,7 +741,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                       block: "center",
                     })
                   }
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#ff4fd8]/20 border border-[#ff4fd8]/60 px-3 py-1.5 font-arcade text-[11px] font-bold uppercase text-[#ffb8ef] hover:bg-[#ff4fd8]/30 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#be185d]/12 dark:bg-[#ff4fd8]/20 border border-[#be185d]/40 dark:border-[#ff4fd8]/60 px-3 py-1.5 font-arcade text-[11px] font-bold uppercase text-accent-pink hover:bg-[#be185d]/20 dark:hover:bg-[#ff4fd8]/30 transition-colors cursor-pointer"
                 >
                   <HeartHandshake className="h-3.5 w-3.5" />
                   <span>Ask Friend to Restore</span>
@@ -755,12 +755,12 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
         <div className="lg:col-span-5 rounded-[28px] glass-card p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Wrench className="h-4 w-4 text-[#c8ff2e]" />
-              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-[#c8ff2e]">
+              <Wrench className="h-4 w-4 text-accent-lime" />
+              <span className="font-arcade text-xs font-bold uppercase tracking-wider text-accent-lime">
                 WEEKLY BUILD WORKBENCH
               </span>
             </div>
-            <span className="font-mono text-xs font-bold text-[#d5c8fa] tabular-nums">
+            <span className="font-mono text-xs font-bold text-ink-muted tabular-nums">
               {activeWeekProgress.partsCollected}/7 parts
             </span>
           </div>
@@ -780,14 +780,14 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                   }}
                   className={`min-h-[42px] rounded-xl py-1.5 px-1 text-center transition-all cursor-pointer ${
                     active
-                      ? "bg-white/[0.16] text-white border border-white/30"
-                      : "text-[#bfb0eb] hover:text-white"
+                      ? "bg-surface-chip-hover text-ink border border-edge-strong"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   <span className="block font-arcade text-[10.5px] font-bold uppercase">
                     W{wk.weekIndex + 1}
                   </span>
-                  <span className="block font-mono text-[10px] font-bold text-[#c8ff2e] tabular-nums">
+                  <span className="block font-mono text-[10px] font-bold text-accent-lime tabular-nums">
                     {wk.isBuilt ? "BUILT ✦" : `${wk.partsCollected}/7`}
                   </span>
                 </button>
@@ -797,7 +797,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
 
           {/* Piece-by-Piece Live Pixel Assembly Stage */}
           <div
-            className={`relative rounded-3xl glass-sub border-white/20 p-5 text-center space-y-3 overflow-hidden ${
+            className={`relative rounded-3xl glass-sub border-edge p-5 text-center space-y-3 overflow-hidden ${
               celebratePulse ? "scale-[1.02] transition-transform" : ""
             }`}
           >
@@ -822,21 +822,21 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
             </div>
 
             <div className="space-y-1">
-              <div className="text-xs font-mono text-[#b9abe8]">
+              <div className="text-xs font-mono text-ink-muted">
                 Week {activeWeekProgress.weekIndex + 1} · Days{" "}
                 {activeWeekProgress.dayStart}–{activeWeekProgress.dayEnd}
               </div>
-              <h3 className="font-display text-xl font-extrabold text-white">
+              <h3 className="font-display text-xl font-extrabold text-ink">
                 {activeWeekProgress.spec.name}
               </h3>
-              <p className="text-xs text-[#d0c3f7]">
+              <p className="text-xs text-ink-muted">
                 {activeWeekProgress.spec.tagline}
               </p>
             </div>
 
             {/* Assembly Progress Bar */}
             <div className="space-y-1.5 pt-1">
-              <div className="h-2.5 w-full rounded-full bg-black/40 overflow-hidden">
+              <div className="h-2.5 w-full rounded-full bg-surface-inset border border-edge overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-300 meter-shimmer"
                   style={{
@@ -847,7 +847,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                   }}
                 />
               </div>
-              <p className="text-[11.5px] font-semibold text-[#d6cbfa]">
+              <p className="text-[11.5px] font-semibold text-ink-2">
                 {activeWeekProgress.isBuilt
                   ? "Object fully assembled! Added to your monthly collection."
                   : `${
@@ -861,7 +861,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
 
           {/* 7 Daily Parts Checklist */}
           <div className="space-y-1.5">
-            <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-[#b9abe8]">
+            <span className="block font-arcade text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">
               PARTS NEEDED (7 DAYS = 1 BUILT OBJECT)
             </span>
             <ul className="space-y-1.5">
@@ -872,8 +872,8 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                     key={`${activeWeekProgress.spec.id}-part-${pIdx}`}
                     className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold border ${
                       unlocked
-                        ? "bg-[#c8ff2e]/12 border-[#c8ff2e]/40 text-white"
-                        : "bg-white/[0.03] border-white/[0.08] text-[#9b8dc8]"
+                        ? "bg-[#4d9900]/10 dark:bg-[#c8ff2e]/12 border-[#4d9900]/35 dark:border-[#c8ff2e]/40 text-ink"
+                        : "bg-surface-chip border-edge text-ink-faint"
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
@@ -881,7 +881,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold ${
                           unlocked
                             ? "bg-[#c8ff2e] text-[#0b071c]"
-                            : "bg-white/10 text-[#b7a8df]"
+                            : "bg-surface-chip-hover text-ink-muted"
                         }`}
                       >
                         {unlocked ? (
@@ -912,24 +912,24 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
         ref={rescueCardRef}
         className={`rounded-[28px] p-5 sm:p-7 space-y-5 border ${
           targetLostWeek?.isLost
-            ? "glass-tint-pink border-[#ff4fd8]/55"
-            : "glass-card border-white/15"
+            ? "glass-tint-pink border-[#be185d]/40 dark:border-[#ff4fd8]/55"
+            : "glass-card border-edge"
         }`}
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-arcade font-bold uppercase tracking-wider text-[#ff79e2]">
+            <div className="flex items-center gap-2 text-xs font-arcade font-bold uppercase tracking-wider text-accent-pink">
               <HeartHandshake className="h-4 w-4" />
               <span>FRIEND STREAK RESCUE</span>
               <span aria-hidden="true">·</span>
-              <span className="text-[#ffe45e]">MAX 2 FRIEND RESTORES / WEEK</span>
+              <span className="text-accent-yellow">MAX 2 FRIEND RESTORES / WEEK</span>
             </div>
-            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white">
+            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-ink">
               {targetLostWeek?.isLost
                 ? `Lost your ${targetLostWeek.buildWeekLabel} streak? Ask a friend to restore it`
                 : "Your weekly streak is intact!"}
             </h3>
-            <p className="text-sm text-[#e0d4fc] max-w-2xl leading-relaxed">
+            <p className="text-sm text-ink-2 max-w-2xl leading-relaxed">
               {targetLostWeek?.isLost
                 ? `You missed ${targetLostWeek.missedDates.length} ${
                     targetLostWeek.missedDates.length === 1 ? "day" : "days"
@@ -944,7 +944,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
             <button
               type="button"
               onClick={() => onOpenFriendsTab("rescues")}
-              className="self-start lg:self-auto shrink-0 min-h-[42px] rounded-2xl glass-sub border-white/25 px-4 py-2 font-arcade text-xs font-bold uppercase tracking-wide text-[#38f9ff] hover:bg-white/[0.1] cursor-pointer whitespace-nowrap"
+              className="self-start lg:self-auto shrink-0 min-h-[42px] rounded-2xl glass-sub border-edge-strong px-4 py-2 font-arcade text-xs font-bold uppercase tracking-wide text-accent-cyan hover:bg-surface-chip-hover cursor-pointer whitespace-nowrap"
             >
               Rescue Inbox ({pendingIncomingCount})
             </button>
@@ -957,26 +957,26 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
             <div className="lg:col-span-7 space-y-4">
               {/* Missed Dates Summary */}
               <div className="rounded-2xl glass-sub p-3.5 space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#e2d6ff]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink-2">
                   <span>
                     {targetLostWeek.buildWeekLabel} · {targetLostWeek.objectName}
                   </span>
-                  <span className="text-[#ff8fe9] font-bold">
+                  <span className="text-accent-pink font-bold">
                     {targetLostWeek.missedDates.length} missed{" "}
                     {targetLostWeek.missedDates.length === 1 ? "day" : "days"}
                   </span>
                 </div>
-                <p className="font-mono text-xs text-[#c7b9f5] break-words">
+                <p className="font-mono text-xs text-ink-muted break-words">
                   Dates to restore: {targetLostWeek.missedDates.join(" · ")}
                 </p>
               </div>
 
               {!user || !hasCloudProfile ? (
                 <div className="rounded-2xl glass-sub p-4 space-y-2">
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-ink">
                     Sign in with Google to ask friends for a live streak rescue.
                   </p>
-                  <p className="text-xs text-[#cfc3f7]">
+                  <p className="text-xs text-ink-muted">
                     Live streak rescues sync between Google accounts via Cosmic
                     Friend Codes so your friend can approve your restore from
                     their inbox.
@@ -985,10 +985,10 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
               ) : syncedFriends.length === 0 ? (
                 <div className="rounded-2xl glass-sub p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-ink">
                       No code-synced friends yet
                     </p>
-                    <p className="text-xs text-[#cfc3f7]">
+                    <p className="text-xs text-ink-muted">
                       Add a friend using their Cosmic Friend Code so they can
                       restore your missed streak days directly from their app.
                     </p>
@@ -1007,7 +1007,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
               ) : (
                 <form onSubmit={handleSendRescue} className="space-y-3.5">
                   <div className="space-y-2">
-                    <span className="block font-arcade text-[11px] font-bold uppercase tracking-wider text-[#ffe45e]">
+                    <span className="block font-arcade text-[11px] font-bold uppercase tracking-wider text-accent-yellow">
                       PICK AN ADDED FRIEND TO ASK
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1025,8 +1025,8 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                             }}
                             className={`min-h-[56px] flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all cursor-pointer ${
                               selected
-                                ? "bg-[#c8ff2e]/18 border-[#c8ff2e] text-white"
-                                : "glass-sub border-white/15 text-[#dfd6fc] hover:border-white/35"
+                                ? "bg-[#4d9900]/12 dark:bg-[#c8ff2e]/18 border-[#4d9900] dark:border-[#c8ff2e] text-ink"
+                                : "glass-sub border-edge text-ink-2 hover:border-edge-strong"
                             }`}
                           >
                             <UserAvatar
@@ -1037,16 +1037,16 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                               size={38}
                             />
                             <div className="min-w-0 flex-1">
-                              <span className="block font-display text-sm font-extrabold text-white truncate">
+                              <span className="block font-display text-sm font-extrabold text-ink truncate">
                                 {friend.name}
                               </span>
-                              <span className="block font-mono text-[11px] text-[#cbbef5] truncate">
+                              <span className="block font-mono text-[11px] text-ink-muted truncate">
                                 {friend.relationshipTag} · ☉
                                 {ZODIAC_SYMBOLS[friend.sunSign]} {friend.sunSign}
                               </span>
                             </div>
                             {selected && (
-                              <Check className="h-4 w-4 text-[#c8ff2e] shrink-0" />
+                              <Check className="h-4 w-4 text-accent-lime shrink-0" />
                             )}
                           </button>
                         );
@@ -1057,7 +1057,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                   <div>
                     <label
                       htmlFor="streak-rescue-note"
-                      className="block mb-1.5 font-arcade text-[11px] font-bold uppercase tracking-wider text-[#38f9ff]"
+                      className="block mb-1.5 font-arcade text-[11px] font-bold uppercase tracking-wider text-accent-cyan"
                     >
                       OPTIONAL SOS MESSAGE
                     </label>
@@ -1068,7 +1068,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                       onChange={(e) => setRescueNote(e.target.value)}
                       maxLength={BLUEPRINT_LIMITS.RESCUE_NOTE_MAX}
                       placeholder={`Pls save my ${targetLostWeek.objectName} streak!!`}
-                      className="pixel-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-[#9082be]"
+                      className="pixel-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-ink-faint"
                     />
                   </div>
 
@@ -1077,8 +1077,8 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                       role="status"
                       className={`rounded-xl border px-3.5 py-2.5 text-xs font-bold ${
                         rescueFeedback.type === "success"
-                          ? "bg-[#c8ff2e]/15 border-[#c8ff2e]/70 text-[#e9ffad]"
-                          : "bg-[#ff2a55]/15 border-[#ff2a55] text-[#ffb4c4]"
+                          ? "glass-tint-lime text-ink"
+                          : "glass-tint-red text-accent-rose"
                       }`}
                     >
                       {rescueFeedback.text}
@@ -1109,16 +1109,16 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
             {/* Right: Your Outgoing Rescue Status Tracker */}
             <div className="lg:col-span-5 rounded-2xl glass-sub p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-arcade text-[11px] font-bold uppercase tracking-wider text-[#d5c8fa]">
+                <span className="font-arcade text-[11px] font-bold uppercase tracking-wider text-ink-2">
                   YOUR RESCUE REQUESTS
                 </span>
-                <span className="font-mono text-xs text-[#b8a9e6] tabular-nums">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">
                   {outgoingRescueRequests.length} total
                 </span>
               </div>
 
               {outgoingRescueRequests.length === 0 ? (
-                <p className="text-xs text-[#bfb0eb] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   No rescue requests sent yet. Pick a friend on the left to ask
                   them to restore your missed days for this week.
                 </p>
@@ -1127,21 +1127,21 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                   {outgoingRescueRequests.slice(0, 6).map((req) => (
                     <li
                       key={req.id}
-                      className="rounded-xl bg-white/[0.04] border border-white/12 p-3 space-y-1.5"
+                      className="rounded-xl bg-surface-chip border border-edge p-3 space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-sm font-extrabold text-white truncate">
+                        <span className="font-display text-sm font-extrabold text-ink truncate">
                           To {req.helperName}
                         </span>
                         <span
                           className={`font-mono text-[11px] font-bold uppercase shrink-0 ${
                             req.status === "approved"
-                              ? "text-[#c8ff2e]"
+                              ? "text-accent-lime"
                               : req.status === "claimed"
-                              ? "text-[#38f9ff]"
+                              ? "text-accent-cyan"
                               : req.status === "pending"
-                              ? "text-[#ffe45e]"
-                              : "text-[#a99ad6]"
+                              ? "text-accent-yellow"
+                              : "text-ink-faint"
                           }`}
                         >
                           {req.status === "approved"
@@ -1156,7 +1156,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                         </span>
                       </div>
 
-                      <p className="text-[11.5px] font-mono text-[#c5b6f2] truncate">
+                      <p className="text-[11.5px] font-mono text-ink-muted truncate">
                         {req.buildWeekLabel} · {req.missedDates.length} missed{" "}
                         {req.missedDates.length === 1 ? "day" : "days"}
                       </p>
@@ -1166,7 +1166,7 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                           type="button"
                           disabled={cancellingId === req.id}
                           onClick={() => void handleCancelRescue(req.id)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#ffb4c4] hover:underline cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-accent-rose hover:underline cursor-pointer disabled:opacity-50"
                         >
                           <X className="h-3 w-3" />
                           <span>
@@ -1202,14 +1202,14 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
       <div className="rounded-[28px] glass-card p-5 sm:p-7 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-arcade font-bold uppercase tracking-wider text-[#ffe45e]">
+            <div className="flex items-center gap-2 text-xs font-arcade font-bold uppercase tracking-wider text-accent-yellow">
               <Award className="h-4 w-4" />
               <span>MONTHLY COLLECTION VAULT</span>
             </div>
-            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white">
+            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-ink">
               {monthProgress.collection.collectionName}
             </h3>
-            <p className="text-sm text-[#d0c3f7]">
+            <p className="text-sm text-ink-muted">
               {monthProgress.collection.subtitle}
             </p>
           </div>
@@ -1217,19 +1217,19 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
           <div
             className={`shrink-0 rounded-2xl px-4 py-3 border text-left sm:text-right ${
               monthProgress.isCollectionComplete
-                ? "glass-tint-lime border-[#c8ff2e]/70"
-                : "glass-sub border-white/15"
+                ? "glass-tint-lime border-[#4d9900]/55 dark:border-[#c8ff2e]/70"
+                : "glass-sub border-edge"
             }`}
           >
-            <span className="block font-arcade text-[10px] font-bold uppercase tracking-wider text-[#ffe45e]">
+            <span className="block font-arcade text-[10px] font-bold uppercase tracking-wider text-accent-yellow">
               {monthProgress.isCollectionComplete
                 ? "COLLECTION COMPLETE ✦"
                 : "COLLECTION TROPHY"}
             </span>
-            <span className="block font-display text-base font-extrabold text-white">
+            <span className="block font-display text-base font-extrabold text-ink">
               {monthProgress.collection.collectionBadge}
             </span>
-            <span className="block font-mono text-xs text-[#cfc3f7] tabular-nums">
+            <span className="block font-mono text-xs text-ink-muted tabular-nums">
               {monthProgress.builtObjectsCount} of 4 weekly objects built
               {monthProgress.bonusCheckIns > 0
                 ? ` · +${monthProgress.bonusCheckIns} bonus part`
@@ -1252,13 +1252,13 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                 }}
                 className={`rounded-3xl p-4 text-center flex flex-col items-center gap-2 border transition-all cursor-pointer pixel-card-hover ${
                   wk.isBuilt
-                    ? "glass-tint-lime border-[#c8ff2e]/60"
+                    ? "glass-tint-lime border-[#4d9900]/50 dark:border-[#c8ff2e]/60"
                     : isSelected
-                    ? "glass-tint-violet border-[#c084fc]/60"
-                    : "glass-sub border-white/15 hover:border-white/35"
+                    ? "glass-tint-violet border-[#6d28d9]/50 dark:border-[#c084fc]/60"
+                    : "glass-sub border-edge hover:border-edge-strong"
                 }`}
               >
-                <span className="font-arcade text-[10px] font-bold uppercase tracking-wider text-[#c7b9f5]">
+                <span className="font-arcade text-[10px] font-bold uppercase tracking-wider text-ink-muted">
                   Week {wk.weekIndex + 1}
                 </span>
                 <RelicAssemblerArt
@@ -1267,10 +1267,10 @@ export function StreaksTab({ onOpenFriendsTab }: StreaksTabProps) {
                   accent={wk.spec.accent}
                   size={84}
                 />
-                <span className="font-display text-sm font-extrabold text-white leading-tight">
+                <span className="font-display text-sm font-extrabold text-ink leading-tight">
                   {wk.spec.name}
                 </span>
-                <span className="font-mono text-xs font-bold text-[#c8ff2e] tabular-nums">
+                <span className="font-mono text-xs font-bold text-accent-lime tabular-nums">
                   {wk.isBuilt ? "Built ✦" : `${wk.partsCollected}/7 parts`}
                 </span>
               </button>

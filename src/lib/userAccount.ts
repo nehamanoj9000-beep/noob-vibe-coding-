@@ -23,6 +23,8 @@ import { db, handleFirestoreError, OperationType } from "../firebase";
 import type {
   AvatarType,
   FriendProfile,
+  FriendRequest,
+  FriendRequestStatus,
   GoofyAvatarId,
   LovePreferences,
   RelationshipTag,
@@ -320,13 +322,23 @@ export async function fetchUserAccountData(
   }
 }
 
-async function upsertCosmicPublicCard(
+export async function upsertCosmicPublicCard(
   uid: string,
-  profile: UserProfile
+  profile: UserProfile,
+  throwOnError = false
 ): Promise<void> {
-  const code = profile.friendCode;
+  const code = normalizeFriendCodeInput(
+    profile.friendCode || generateCosmicFriendCode(uid)
+  );
+  if (!BLUEPRINT_LIMITS.FRIEND_CODE_PATTERN.test(code)) {
+    if (throwOnError) {
+      throw new Error("Your Cosmic Friend Code is not ready yet. Save your chart first.");
+    }
+    return;
+  }
   const cardPath = `cosmicProfiles/${code}`;
   const cardRef = doc(db, "cosmicProfiles", code);
+  const avatar = sanitizeAvatarFields(profile);
   const publicName = sanitizeNonEmpty(
     profile.name || `${profile.sunSign} Main`,
     `${profile.sunSign} Main`,
@@ -337,15 +349,15 @@ async function upsertCosmicPublicCard(
     const existing = await getDoc(cardRef);
     const sharedFields = {
       name: publicName,
-      avatarType: profile.avatarType,
-      avatarIconId: profile.avatarIconId,
-      avatarDataUrl: profile.avatarDataUrl,
-      sunSign: profile.sunSign,
-      moonSign: profile.moonSign,
-      risingSign: profile.risingSign,
-      sunDegree: profile.sunDegree ?? 0,
-      moonDegree: profile.moonDegree ?? 0,
-      risingDegree: profile.risingDegree ?? 0,
+      avatarType: avatar.avatarType,
+      avatarIconId: avatar.avatarIconId,
+      avatarDataUrl: avatar.avatarDataUrl,
+      sunSign: sanitizeZodiacSign(profile.sunSign),
+      moonSign: sanitizeZodiacSign(profile.moonSign),
+      risingSign: sanitizeZodiacSign(profile.risingSign),
+      sunDegree: normalizeDegree(profile.sunDegree),
+      moonDegree: normalizeDegree(profile.moonDegree),
+      risingDegree: normalizeDegree(profile.risingDegree),
     };
 
     if (existing.exists()) {
@@ -363,8 +375,10 @@ async function upsertCosmicPublicCard(
       });
     }
   } catch (error) {
-    // Log structured error without blocking the primary chart save if public card fails transiently
     console.error(`Failed syncing public cosmic card (${cardPath}):`, error);
+    if (throwOnError) {
+      handleFirestoreError(error, OperationType.WRITE, cardPath);
+    }
   }
 }
 
@@ -557,6 +571,44 @@ export async function lookupCosmicFriendByCode(
   }
 }
 
+function mapFriendDoc(
+  id: string,
+  data: Record<string, unknown>
+): FriendProfile {
+  const avatar = sanitizeAvatarFields({
+    avatarType: data.avatarType,
+    avatarIconId: data.avatarIconId,
+    avatarDataUrl: data.avatarDataUrl,
+  });
+  return {
+    id,
+    source: data.source === "code" ? "code" : "manual",
+    friendCode: typeof data.friendCode === "string" ? data.friendCode : "",
+    friendUid: typeof data.friendUid === "string" ? data.friendUid : "",
+    friendRequestId:
+      typeof data.friendRequestId === "string" ? data.friendRequestId : "",
+    name: sanitizeNonEmpty(
+      typeof data.name === "string" ? data.name : "Friend",
+      "Friend",
+      BLUEPRINT_LIMITS.NAME_MAX
+    ),
+    relationshipTag: sanitizeRelationshipTag(data.relationshipTag),
+    ...avatar,
+    sunSign: sanitizeZodiacSign(data.sunSign),
+    moonSign: sanitizeZodiacSign(data.moonSign),
+    risingSign: sanitizeZodiacSign(data.risingSign),
+    sunDegree: normalizeDegree(
+      typeof data.sunDegree === "number" ? data.sunDegree : 0
+    ),
+    moonDegree: normalizeDegree(
+      typeof data.moonDegree === "number" ? data.moonDegree : 0
+    ),
+    risingDegree: normalizeDegree(
+      typeof data.risingDegree === "number" ? data.risingDegree : 0
+    ),
+  };
+}
+
 export async function fetchUserFriends(uid: string): Promise<FriendProfile[]> {
   const path = `users/${uid}/friends`;
   try {
@@ -567,44 +619,52 @@ export async function fetchUserFriends(uid: string): Promise<FriendProfile[]> {
       limit(BLUEPRINT_LIMITS.MAX_FRIENDS_FETCH)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => {
-      const data = docSnap.data();
-      const avatar = sanitizeAvatarFields({
-        avatarType: data.avatarType,
-        avatarIconId: data.avatarIconId,
-        avatarDataUrl: data.avatarDataUrl,
-      });
-      return {
-        id: docSnap.id,
-        source: data.source === "code" ? "code" : "manual",
-        friendCode:
-          typeof data.friendCode === "string" ? data.friendCode : "",
-        friendUid:
-          typeof data.friendUid === "string" ? data.friendUid : "",
-        name: sanitizeNonEmpty(
-          typeof data.name === "string" ? data.name : "Friend",
-          "Friend",
-          BLUEPRINT_LIMITS.NAME_MAX
-        ),
-        relationshipTag: sanitizeRelationshipTag(data.relationshipTag),
-        ...avatar,
-        sunSign: sanitizeZodiacSign(data.sunSign),
-        moonSign: sanitizeZodiacSign(data.moonSign),
-        risingSign: sanitizeZodiacSign(data.risingSign),
-        sunDegree: normalizeDegree(
-          typeof data.sunDegree === "number" ? data.sunDegree : 0
-        ),
-        moonDegree: normalizeDegree(
-          typeof data.moonDegree === "number" ? data.moonDegree : 0
-        ),
-        risingDegree: normalizeDegree(
-          typeof data.risingDegree === "number" ? data.risingDegree : 0
-        ),
-      };
-    });
+    return snap.docs.map((docSnap) =>
+      mapFriendDoc(docSnap.id, docSnap.data() as Record<string, unknown>)
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+export function subscribeUserFriends(
+  uid: string,
+  onData: (friends: FriendProfile[]) => void,
+  onError?: () => void
+): () => void {
+  const path = `users/${uid}/friends`;
+  const q = query(
+    collection(db, "users", uid, "friends"),
+    where("ownerUid", "==", uid),
+    limit(BLUEPRINT_LIMITS.MAX_FRIENDS_FETCH)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const now = Date.now();
+      const items = snap.docs
+        .map((d) => {
+          const data = d.data() as Record<string, unknown>;
+          const createdTs = data.createdAt as Timestamp | undefined;
+          // Newly approved docs have pending serverTimestamp() locally; sort them to the top immediately
+          const createdAtMs =
+            createdTs && typeof createdTs.toMillis === "function"
+              ? createdTs.toMillis()
+              : now;
+          return {
+            friend: mapFriendDoc(d.id, data),
+            createdAtMs,
+          };
+        })
+        .sort((a, b) => b.createdAtMs - a.createdAtMs)
+        .map((entry) => entry.friend);
+      onData(items);
+    },
+    (error) => {
+      console.error(`Friends listener error (${path}):`, error);
+      onError?.();
+    }
+  );
 }
 
 export async function saveFriendToAccount(
@@ -681,6 +741,396 @@ export async function deleteFriendFromAccount(
     await deleteDoc(doc(db, "users", uid, "friends", friendId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+// =========================================================================
+// TWO-WAY COSMIC FRIEND CODE REQUEST OPERATIONS
+// =========================================================================
+
+const VALID_FRIEND_REQUEST_STATUSES = new Set<FriendRequestStatus>([
+  "pending",
+  "accepted",
+  "declined",
+  "cancelled",
+]);
+
+function mapFriendRequestDoc(
+  id: string,
+  data: Record<string, unknown>
+): FriendRequest {
+  const senderAvatar = sanitizeAvatarFields({
+    avatarType: data.senderAvatarType,
+    avatarIconId: data.senderAvatarIconId,
+    avatarDataUrl: data.senderAvatarDataUrl,
+  });
+  const recipientAvatar = sanitizeAvatarFields({
+    avatarType: data.recipientAvatarType,
+    avatarIconId: data.recipientAvatarIconId,
+    avatarDataUrl: data.recipientAvatarDataUrl,
+  });
+  const rawStatus =
+    typeof data.status === "string" &&
+    VALID_FRIEND_REQUEST_STATUSES.has(data.status as FriendRequestStatus)
+      ? (data.status as FriendRequestStatus)
+      : "pending";
+  const createdTs = data.createdAt as Timestamp | undefined;
+  const createdAtMs =
+    createdTs && typeof createdTs.toMillis === "function"
+      ? createdTs.toMillis()
+      : Date.now();
+
+  return {
+    id,
+    senderUid: typeof data.senderUid === "string" ? data.senderUid : "",
+    senderFriendCode:
+      typeof data.senderFriendCode === "string" ? data.senderFriendCode : "",
+    senderName: sanitizeNonEmpty(
+      typeof data.senderName === "string" ? data.senderName : "Cosmic Friend",
+      "Cosmic Friend",
+      BLUEPRINT_LIMITS.NAME_MAX
+    ),
+    senderAvatarType: senderAvatar.avatarType,
+    senderAvatarIconId: senderAvatar.avatarIconId,
+    senderAvatarDataUrl: senderAvatar.avatarDataUrl,
+    senderSunSign: sanitizeZodiacSign(data.senderSunSign),
+    senderMoonSign: sanitizeZodiacSign(data.senderMoonSign),
+    senderRisingSign: sanitizeZodiacSign(data.senderRisingSign),
+    senderSunDegree: normalizeDegree(
+      typeof data.senderSunDegree === "number" ? data.senderSunDegree : 0
+    ),
+    senderMoonDegree: normalizeDegree(
+      typeof data.senderMoonDegree === "number" ? data.senderMoonDegree : 0
+    ),
+    senderRisingDegree: normalizeDegree(
+      typeof data.senderRisingDegree === "number" ? data.senderRisingDegree : 0
+    ),
+    senderRelationshipTag: sanitizeRelationshipTag(data.senderRelationshipTag),
+    recipientUid:
+      typeof data.recipientUid === "string" ? data.recipientUid : "",
+    recipientFriendCode:
+      typeof data.recipientFriendCode === "string"
+        ? data.recipientFriendCode
+        : "",
+    recipientName: sanitizeNonEmpty(
+      typeof data.recipientName === "string"
+        ? data.recipientName
+        : "Cosmic Friend",
+      "Cosmic Friend",
+      BLUEPRINT_LIMITS.NAME_MAX
+    ),
+    recipientAvatarType: recipientAvatar.avatarType,
+    recipientAvatarIconId: recipientAvatar.avatarIconId,
+    recipientAvatarDataUrl: recipientAvatar.avatarDataUrl,
+    recipientSunSign: sanitizeZodiacSign(data.recipientSunSign),
+    recipientMoonSign: sanitizeZodiacSign(data.recipientMoonSign),
+    recipientRisingSign: sanitizeZodiacSign(data.recipientRisingSign),
+    recipientSunDegree: normalizeDegree(
+      typeof data.recipientSunDegree === "number" ? data.recipientSunDegree : 0
+    ),
+    recipientMoonDegree: normalizeDegree(
+      typeof data.recipientMoonDegree === "number"
+        ? data.recipientMoonDegree
+        : 0
+    ),
+    recipientRisingDegree: normalizeDegree(
+      typeof data.recipientRisingDegree === "number"
+        ? data.recipientRisingDegree
+        : 0
+    ),
+    status: rawStatus,
+    createdAtMs,
+  };
+}
+
+export function subscribeIncomingFriendRequests(
+  uid: string,
+  onData: (items: FriendRequest[]) => void
+): () => void {
+  const path = "friendRequests";
+  const q = query(
+    collection(db, "friendRequests"),
+    where("recipientUid", "==", uid),
+    limit(BLUEPRINT_LIMITS.MAX_RESCUES_FETCH)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items = snap.docs
+        .map((d) => mapFriendRequestDoc(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onData(items);
+    },
+    (error) => {
+      console.error(`Incoming friend request listener error (${path}):`, error);
+    }
+  );
+}
+
+export function subscribeOutgoingFriendRequests(
+  uid: string,
+  onData: (items: FriendRequest[]) => void
+): () => void {
+  const path = "friendRequests";
+  const q = query(
+    collection(db, "friendRequests"),
+    where("senderUid", "==", uid),
+    limit(BLUEPRINT_LIMITS.MAX_RESCUES_FETCH)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items = snap.docs
+        .map((d) => mapFriendRequestDoc(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onData(items);
+    },
+    (error) => {
+      console.error(`Outgoing friend request listener error (${path}):`, error);
+    }
+  );
+}
+
+export async function createFriendRequest(params: {
+  senderUid: string;
+  senderProfile: UserProfile;
+  recipient: PublicFriendLookupResult;
+  relationshipTag: RelationshipTag;
+}): Promise<FriendRequest> {
+  const { senderUid, senderProfile, recipient, relationshipTag } = params;
+  if (!recipient.ownerUid || recipient.ownerUid === senderUid) {
+    throw new Error("You can't send a friend request to yourself.");
+  }
+
+  const senderFriendCode = normalizeFriendCodeInput(
+    senderProfile.friendCode || generateCosmicFriendCode(senderUid)
+  );
+  const recipientFriendCode = normalizeFriendCodeInput(recipient.friendCode);
+
+  if (senderFriendCode === recipientFriendCode) {
+    throw new Error("That's your own Cosmic Friend Code.");
+  }
+
+  // Ensure sender's public cosmic profile card exists so rules validation succeeds
+  await upsertCosmicPublicCard(
+    senderUid,
+    {
+      ...senderProfile,
+      friendCode: senderFriendCode,
+    },
+    true
+  );
+
+  const id = `frq_${Date.now().toString(36)}_${Math.random()
+    .toString(36)
+    .slice(2, 7)}`;
+  const path = `friendRequests/${id}`;
+
+  const senderAvatar = sanitizeAvatarFields(senderProfile);
+  const recipientAvatar = sanitizeAvatarFields(recipient);
+
+  const senderName = sanitizeNonEmpty(
+    senderProfile.name || `${senderProfile.sunSign} Main`,
+    `${senderProfile.sunSign} Main`,
+    BLUEPRINT_LIMITS.NAME_MAX
+  );
+  const recipientName = sanitizeNonEmpty(
+    recipient.name,
+    "Cosmic Friend",
+    BLUEPRINT_LIMITS.NAME_MAX
+  );
+  const safeTag = sanitizeRelationshipTag(relationshipTag);
+
+  const payload = {
+    id,
+    senderUid,
+    senderFriendCode,
+    senderName,
+    senderAvatarType: senderAvatar.avatarType,
+    senderAvatarIconId: senderAvatar.avatarIconId,
+    senderAvatarDataUrl: senderAvatar.avatarDataUrl,
+    senderSunSign: sanitizeZodiacSign(senderProfile.sunSign),
+    senderMoonSign: sanitizeZodiacSign(senderProfile.moonSign),
+    senderRisingSign: sanitizeZodiacSign(senderProfile.risingSign),
+    senderSunDegree: normalizeDegree(senderProfile.sunDegree),
+    senderMoonDegree: normalizeDegree(senderProfile.moonDegree),
+    senderRisingDegree: normalizeDegree(senderProfile.risingDegree),
+    senderRelationshipTag: safeTag,
+    recipientUid: recipient.ownerUid,
+    recipientFriendCode,
+    recipientName,
+    recipientAvatarType: recipientAvatar.avatarType,
+    recipientAvatarIconId: recipientAvatar.avatarIconId,
+    recipientAvatarDataUrl: recipientAvatar.avatarDataUrl,
+    recipientSunSign: sanitizeZodiacSign(recipient.sunSign),
+    recipientMoonSign: sanitizeZodiacSign(recipient.moonSign),
+    recipientRisingSign: sanitizeZodiacSign(recipient.risingSign),
+    recipientSunDegree: normalizeDegree(recipient.sunDegree),
+    recipientMoonDegree: normalizeDegree(recipient.moonDegree),
+    recipientRisingDegree: normalizeDegree(recipient.risingDegree),
+    status: "pending" as const,
+  };
+
+  try {
+    await setDoc(doc(db, "friendRequests", id), {
+      ...payload,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return {
+      ...payload,
+      createdAtMs: Date.now(),
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+/**
+ * Approves an incoming FriendRequest and atomically updates BOTH parties'
+ * /users/{uid}/friends subcollections in one Firestore writeBatch.
+ */
+export async function approveFriendRequest(params: {
+  recipientUid: string;
+  recipientProfile: UserProfile;
+  request: FriendRequest;
+  recipientTag?: RelationshipTag;
+}): Promise<void> {
+  const {
+    recipientUid,
+    recipientProfile,
+    request,
+    recipientTag = "Bestie",
+  } = params;
+
+  const senderFriendDocId = `code_${request.senderFriendCode}`;
+  const recipientFriendDocId = `code_${request.recipientFriendCode}`;
+
+  const ownFriendRef = doc(
+    db,
+    "users",
+    recipientUid,
+    "friends",
+    senderFriendDocId
+  );
+  const senderMirrorFriendRef = doc(
+    db,
+    "users",
+    request.senderUid,
+    "friends",
+    recipientFriendDocId
+  );
+  const reqRef = doc(db, "friendRequests", request.id);
+
+  const recipientAvatar = sanitizeAvatarFields(recipientProfile);
+  const recipientName = sanitizeNonEmpty(
+    recipientProfile.name || request.recipientName,
+    request.recipientName,
+    BLUEPRINT_LIMITS.NAME_MAX
+  );
+
+  const senderAvatar = sanitizeAvatarFields({
+    avatarType: request.senderAvatarType,
+    avatarIconId: request.senderAvatarIconId,
+    avatarDataUrl: request.senderAvatarDataUrl,
+  });
+
+  const path = `friendRequests/${request.id}`;
+  try {
+    // Check live Firestore state directly instead of potentially stale React state
+    const ownFriendSnap = await getDoc(ownFriendRef);
+    const batch = writeBatch(db);
+
+    // 1. Add (or refresh) sender in recipient's own friends list
+    const ownFriendFields = {
+      friendUid: request.senderUid,
+      friendRequestId: request.id,
+      name: sanitizeNonEmpty(
+        request.senderName,
+        "Cosmic Friend",
+        BLUEPRINT_LIMITS.NAME_MAX
+      ),
+      relationshipTag: sanitizeRelationshipTag(recipientTag),
+      ...senderAvatar,
+      sunSign: sanitizeZodiacSign(request.senderSunSign),
+      moonSign: sanitizeZodiacSign(request.senderMoonSign),
+      risingSign: sanitizeZodiacSign(request.senderRisingSign),
+      sunDegree: normalizeDegree(request.senderSunDegree),
+      moonDegree: normalizeDegree(request.senderMoonDegree),
+      risingDegree: normalizeDegree(request.senderRisingDegree),
+    };
+
+    if (ownFriendSnap.exists()) {
+      batch.update(ownFriendRef, {
+        ...ownFriendFields,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(ownFriendRef, {
+        id: senderFriendDocId,
+        ownerUid: recipientUid,
+        source: "code",
+        friendCode: request.senderFriendCode,
+        ...ownFriendFields,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // 2. Atomically create (or refresh) recipient in sender's friends list
+    batch.set(senderMirrorFriendRef, {
+      id: recipientFriendDocId,
+      ownerUid: request.senderUid,
+      source: "code",
+      friendCode: request.recipientFriendCode,
+      friendUid: recipientUid,
+      friendRequestId: request.id,
+      name: recipientName,
+      relationshipTag: sanitizeRelationshipTag(request.senderRelationshipTag),
+      ...recipientAvatar,
+      sunSign: sanitizeZodiacSign(recipientProfile.sunSign),
+      moonSign: sanitizeZodiacSign(recipientProfile.moonSign),
+      risingSign: sanitizeZodiacSign(recipientProfile.risingSign),
+      sunDegree: normalizeDegree(recipientProfile.sunDegree),
+      moonDegree: normalizeDegree(recipientProfile.moonDegree),
+      risingDegree: normalizeDegree(recipientProfile.risingDegree),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    // 3. Mark the FriendRequest accepted (atomically verified via existsAfter for both docs)
+    batch.update(reqRef, {
+      status: "accepted",
+      updatedAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function declineFriendRequest(requestId: string): Promise<void> {
+  const path = `friendRequests/${requestId}`;
+  try {
+    await updateDoc(doc(db, "friendRequests", requestId), {
+      status: "declined",
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function cancelFriendRequest(requestId: string): Promise<void> {
+  const path = `friendRequests/${requestId}`;
+  try {
+    await updateDoc(doc(db, "friendRequests", requestId), {
+      status: "cancelled",
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 

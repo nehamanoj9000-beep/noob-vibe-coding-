@@ -20,6 +20,7 @@ const VERDICT_THEMES: Record<
   {
     dropShadow: string;
     ringColor: string;
+    labelClass: string;
     badgeClass: string;
     label: string;
     panelBorder: string;
@@ -29,25 +30,28 @@ const VERDICT_THEMES: Record<
     dropShadow:
       "drop-shadow(0 0 18px rgba(57, 255, 20, 0.85)) drop-shadow(0 0 40px rgba(57, 255, 20, 0.45))",
     ringColor: "#39ff14",
+    labelClass: "text-accent-lime",
     badgeClass: "bg-[#39ff14] text-[#0b071c] border-[#0b071c]",
     label: "YES ✦ GREENLIGHT",
-    panelBorder: "border-[#39ff14]",
+    panelBorder: "border-[#4d9900] dark:border-[#39ff14]",
   },
   NO: {
     dropShadow:
       "drop-shadow(0 0 18px rgba(255, 42, 85, 0.9)) drop-shadow(0 0 40px rgba(255, 42, 85, 0.48))",
     ringColor: "#ff2a55",
+    labelClass: "text-accent-rose",
     badgeClass: "bg-[#ff2a55] text-white border-[#0b071c]",
     label: "NO ✦ HARD VETO",
-    panelBorder: "border-[#ff2a55]",
+    panelBorder: "border-[#e11d48] dark:border-[#ff2a55]",
   },
   CHAOTIC_MAYBE: {
     dropShadow:
       "drop-shadow(0 0 18px rgba(192, 132, 252, 0.92)) drop-shadow(0 0 42px rgba(168, 85, 247, 0.52))",
     ringColor: "#c084fc",
+    labelClass: "text-accent-violet",
     badgeClass: "bg-[#c084fc] text-[#0b071c] border-[#0b071c]",
     label: "CHAOTIC MAYBE ✦ ?!",
-    panelBorder: "border-[#c084fc]",
+    panelBorder: "border-[#7c3aed] dark:border-[#c084fc]",
   },
 };
 
@@ -227,11 +231,11 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <EightBallMiniIcon size={22} className="animate-float-bouncy" />
-          <span className="font-arcade text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#38f9ff]">
+          <span className="font-arcade text-xs sm:text-[13px] font-bold uppercase tracking-wider text-accent-cyan">
             COSMIC 8-BALL ✦ UNFILTERED VERDICT
           </span>
         </div>
-        <h2 className="font-display text-[24px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+        <h2 className="font-display text-[24px] sm:text-[34px] lg:text-[40px] font-extrabold tracking-tight text-ink leading-[1.1] text-balance">
           Ask the Void Something Reckless
         </h2>
       </div>
@@ -245,7 +249,7 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
           >
             <label
               htmlFor="eightball-question-input"
-              className="block font-arcade text-xs font-bold uppercase tracking-wider text-[#ffe45e]"
+              className="block font-arcade text-xs font-bold uppercase tracking-wider text-accent-yellow"
             >
               YOUR QUESTIONABLE DECISION
             </label>
@@ -259,7 +263,7 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
                 disabled={isShaking}
                 maxLength={180}
                 aria-label="Ask Tsuki a question"
-                className="pixel-input min-w-0 min-h-[48px] flex-1 rounded-2xl px-3.5 sm:px-4 py-3 text-[15px] font-semibold text-white placeholder:font-medium placeholder:text-[#988ac4] disabled:opacity-60"
+                className="pixel-input min-w-0 min-h-[48px] flex-1 rounded-2xl px-3.5 sm:px-4 py-3 text-[15px] font-semibold text-ink placeholder:font-medium placeholder:text-ink-faint disabled:opacity-60"
               />
               <button
                 id="ask-tsuki-btn"
@@ -274,7 +278,7 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
 
             <div className="pt-1">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                <p className="font-arcade text-xs font-bold uppercase text-[#b8a9e6]">
+                <p className="font-arcade text-xs font-bold uppercase text-ink-muted">
                   OR TAP A QUICK PROMPT:
                 </p>
                 {escalationCount > 0 && (() => {
@@ -300,14 +304,14 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
                     data-sfx="custom"
                     disabled={isShaking}
                     onClick={() => handleQuickPromptClick(slotIdx, item.text)}
-                    className={`min-h-[44px] rounded-2xl glass-sub px-3.5 py-3 text-left text-[13.5px] font-semibold text-[#ede6ff] hover:text-white hover:bg-white/[0.1] transition-all cursor-pointer disabled:opacity-50 pixel-card-hover ${
+                    className={`min-h-[44px] rounded-2xl glass-sub px-3.5 py-3 text-left text-[13.5px] font-semibold text-ink-2 hover:text-ink hover:bg-surface-chip-hover transition-all cursor-pointer disabled:opacity-50 pixel-card-hover ${
                       item.gen > 0 ? "animate-pop-in" : ""
                     } ${
                       item.tierIndex >= 4
-                        ? "border-[#ff4fd8]/55 hover:border-[#ff2a55]"
+                        ? "border-[#be185d]/50 dark:border-[#ff4fd8]/55 hover:border-[#e11d48] dark:hover:border-[#ff2a55]"
                         : item.tierIndex >= 2
-                          ? "border-[#ffe45e]/45 hover:border-[#ffe45e]"
-                          : "hover:border-[#38f9ff]/65"
+                          ? "border-[#a16207]/45 dark:border-[#ffe45e]/45 hover:border-[#a16207] dark:hover:border-[#ffe45e]"
+                          : "hover:border-[#0369a1]/60 dark:hover:border-[#38f9ff]/65"
                     }`}
                   >
                     {item.text}
@@ -319,7 +323,7 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
 
           {history.length > 0 && (
             <div className="rounded-[28px] glass-card p-5 space-y-3 animate-pop-in">
-              <span className="block font-arcade text-xs font-bold uppercase tracking-wider text-[#c8ff2e]">
+              <span className="block font-arcade text-xs font-bold uppercase tracking-wider text-accent-lime">
                 ✦ RECENT VOID RECEIPTS
               </span>
               <ul className="space-y-2.5">
@@ -331,10 +335,10 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
                       className="rounded-2xl glass-sub px-4 py-3 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-mono text-[#b8a9e6] truncate">
+                        <p className="text-xs font-mono text-ink-muted truncate">
                           Q: {item.question}
                         </p>
-                        <p className="mt-0.5 text-[14.5px] font-extrabold text-white truncate">
+                        <p className="mt-0.5 text-[14.5px] font-extrabold text-ink truncate">
                           “{item.result.answer}”
                         </p>
                       </div>
@@ -360,12 +364,14 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute h-48 w-48 sm:h-64 sm:w-64 rounded-full border-2 border-dashed transition-colors duration-500 animate-intro-spin ${
-                isShaking ? "border-[#c8ff2e]/80" : "border-[#38f9ff]/40"
+                isShaking
+                  ? "border-[#4d9900]/80 dark:border-[#c8ff2e]/80"
+                  : "border-[#0369a1]/35 dark:border-[#38f9ff]/40"
               }`}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute h-60 w-60 sm:h-80 sm:w-80 rounded-full border border-[#ff4fd8]/30 animate-intro-spin-reverse"
+              className="pointer-events-none absolute h-60 w-60 sm:h-80 sm:w-80 rounded-full border border-[#be185d]/25 dark:border-[#ff4fd8]/30 animate-intro-spin-reverse"
             />
 
             {burstKey > 0 && verdictTheme && !isShaking && (
@@ -420,18 +426,18 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
             >
               <p
                 key={loadingMsgIdx}
-                className="font-display text-[20px] font-extrabold text-[#38f9ff] animate-pop-in"
+                className="font-display text-[20px] font-extrabold text-accent-cyan animate-pop-in"
               >
                 {EIGHTBALL_LOADING_MESSAGES[loadingMsgIdx]}
               </p>
-              <p className="text-xs sm:text-[13px] font-bold text-[#c9bcf2] truncate">
+              <p className="text-xs sm:text-[13px] font-bold text-ink-muted truncate">
                 “{askedQuestion}”
               </p>
             </div>
           ) : error ? (
             <div
               role="alert"
-              className="rounded-[28px] glass-tint-red p-5 text-center text-[15px] font-bold text-[#ffb4c4] animate-pop-in"
+              className="rounded-[28px] glass-tint-red p-5 text-center text-[15px] font-bold text-accent-rose animate-pop-in"
             >
               {error}
             </div>
@@ -442,32 +448,31 @@ export function CosmicEightBall({ profile }: CosmicEightBallProps) {
             >
               <div className="flex items-center justify-center">
                 <span
-                  className="font-arcade text-xs font-bold uppercase tracking-wider"
-                  style={{ color: verdictTheme.ringColor }}
+                  className={`font-arcade text-xs font-bold uppercase tracking-wider ${verdictTheme.labelClass}`}
                 >
                   {verdictTheme.label}
                 </span>
               </div>
 
-              <h3 className="font-display text-[25px] sm:text-[28px] font-extrabold text-white leading-snug text-balance">
+              <h3 className="font-display text-[25px] sm:text-[28px] font-extrabold text-ink leading-snug text-balance">
                 “{result.answer}”
               </h3>
 
-              <p className="text-[16px] font-medium text-[#eee8ff] leading-relaxed">
+              <p className="text-[16px] font-medium text-ink-2 leading-relaxed">
                 {result.cosmic_excuse}
               </p>
 
               {askedQuestion && (
-                <p className="pt-3 border-t border-white/12 text-xs font-mono text-[#b8a9e6] truncate">
+                <p className="pt-3 border-t border-edge text-xs font-mono text-ink-muted truncate">
                   Q: {askedQuestion}
                 </p>
               )}
             </div>
           ) : (
             <div className="rounded-[28px] glass-card px-6 py-5 text-center">
-              <p className="text-[15.5px] font-bold text-[#dcd1fc] leading-relaxed">
+              <p className="text-[15.5px] font-bold text-ink-2 leading-relaxed">
                 Tap a prompt or click the orb for an{" "}
-                <span className="text-[#38f9ff]">instant unhinged verdict</span>.
+                <span className="text-accent-cyan">instant unhinged verdict</span>.
               </p>
             </div>
           )}

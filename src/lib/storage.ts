@@ -1,7 +1,3 @@
-import {
-  DEFAULT_GOOFY_AVATAR_ID,
-  isValidGoofyAvatarId,
-} from "../components/GoofyAvatars";
 import type {
   CachedDailyCelebrity,
   CachedDailySong,
@@ -14,16 +10,36 @@ import type {
   UserProfile,
 } from "../types";
 
-const PROFILE_KEY = "blame_tsuki_profile_v4";
+const KEY_PREFIX = "blame_tsuki_";
 const ROAST_CACHE_KEY = "blame_tsuki_roast_cache_v7";
 const VIBE_CACHE_KEY = "blame_tsuki_vibe_cache_v5";
-const LOVE_CACHE_KEY = "blame_tsuki_love_cache_v4";
+const LOVE_CACHE_KEY = "blame_tsuki_love_cache_v5";
 const LOVE_PREFS_KEY = "blame_tsuki_love_prefs_v1";
 const CELEBRITY_CACHE_KEY = "blame_tsuki_celeb_cache_v5";
 const SONG_CACHE_KEY = "blame_tsuki_song_cache_v3";
 const AUDIO_PREFS_KEY = "blame_tsuki_audio_prefs_v2";
 const GUEST_FRIENDS_KEY = "blame_tsuki_guest_friends_v1";
 const GUEST_STREAKS_KEY = "blame_tsuki_guest_streaks_v1";
+const DISMISSED_NOTIFS_KEY = "blame_tsuki_dismissed_notifs_v1";
+const THEME_KEY = "blame_tsuki_theme_v1";
+
+const DAILY_CACHE_KEYS = [
+  ROAST_CACHE_KEY,
+  VIBE_CACHE_KEY,
+  LOVE_CACHE_KEY,
+  CELEBRITY_CACHE_KEY,
+  SONG_CACHE_KEY,
+] as const;
+
+const ACTIVE_STORAGE_KEYS = new Set<string>([
+  ...DAILY_CACHE_KEYS,
+  LOVE_PREFS_KEY,
+  AUDIO_PREFS_KEY,
+  GUEST_FRIENDS_KEY,
+  GUEST_STREAKS_KEY,
+  DISMISSED_NOTIFS_KEY,
+  THEME_KEY,
+]);
 
 export function getTodayKey(): string {
   const now = new Date();
@@ -58,59 +74,55 @@ export function getLovePrefsSignature(prefs: LovePreferences): string {
   return `${prefs.genderIdentity.trim()}|${prefs.sexualOrientation.trim()}`;
 }
 
-export function loadProfile(): UserProfile | null {
+/**
+ * Removes obsolete legacy versioned keys (e.g. old v1..v6 caches) and expired
+ * daily cache entries from previous days so localStorage stays lean and fast.
+ */
+export function pruneStaleCaches(): void {
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<UserProfile>;
-    if (!parsed.sunSign || !parsed.moonSign || !parsed.risingSign) return null;
-    const avatarType =
-      parsed.avatarType === "upload" &&
-      typeof parsed.avatarDataUrl === "string" &&
-      parsed.avatarDataUrl.startsWith("data:image/")
-        ? "upload"
-        : "icon";
-    return {
-      name: typeof parsed.name === "string" ? parsed.name : "",
-      avatarType,
-      avatarIconId: isValidGoofyAvatarId(parsed.avatarIconId)
-        ? parsed.avatarIconId
-        : DEFAULT_GOOFY_AVATAR_ID,
-      avatarDataUrl: avatarType === "upload" ? parsed.avatarDataUrl ?? "" : "",
-      friendCode:
-        typeof parsed.friendCode === "string" ? parsed.friendCode : "",
-      birthDate:
-        typeof parsed.birthDate === "string" ? parsed.birthDate : "2002-08-14",
-      birthTime:
-        typeof parsed.birthTime === "string" ? parsed.birthTime : "14:30",
-      birthPlace:
-        typeof parsed.birthPlace === "string" ? parsed.birthPlace : "",
-      latitude: typeof parsed.latitude === "number" ? parsed.latitude : 19.076,
-      longitude:
-        typeof parsed.longitude === "number" ? parsed.longitude : 72.8777,
-      timezone: typeof parsed.timezone === "string" ? parsed.timezone : "UTC",
-      sunSign: parsed.sunSign,
-      moonSign: parsed.moonSign,
-      risingSign: parsed.risingSign,
-      sunDegree:
-        typeof parsed.sunDegree === "number" ? parsed.sunDegree : undefined,
-      moonDegree:
-        typeof parsed.moonDegree === "number" ? parsed.moonDegree : undefined,
-      risingDegree:
-        typeof parsed.risingDegree === "number"
-          ? parsed.risingDegree
-          : undefined,
-    };
+    const todayKey = getTodayKey();
+    const keysToRemove: string[] = [];
+
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(KEY_PREFIX)) continue;
+      if (!ACTIVE_STORAGE_KEYS.has(key)) {
+        keysToRemove.push(key);
+      }
+    }
+
+    for (const key of keysToRemove) {
+      localStorage.removeItem(key);
+    }
+
+    for (const key of DAILY_CACHE_KEYS) {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(raw) as { dateKey?: unknown };
+        if (parsed.dateKey !== todayKey) {
+          localStorage.removeItem(key);
+        }
+      } catch {
+        localStorage.removeItem(key);
+      }
+    }
   } catch {
-    return null;
+    // Ignore storage access restrictions (e.g. strict private browsing)
   }
 }
 
-export function saveProfile(profile: UserProfile): void {
+function safeSetItem(key: string, value: string): void {
   try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    localStorage.setItem(key, value);
   } catch {
-    // Ignore storage quota errors
+    // Recover from quota pressure by pruning stale caches and retrying once
+    pruneStaleCaches();
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore unrecoverable storage quota errors
+    }
   }
 }
 
@@ -126,11 +138,7 @@ export function loadGuestFriends(): FriendProfile[] {
 }
 
 export function saveGuestFriends(friends: FriendProfile[]): void {
-  try {
-    localStorage.setItem(GUEST_FRIENDS_KEY, JSON.stringify(friends));
-  } catch {
-    // Ignore storage quota errors
-  }
+  safeSetItem(GUEST_FRIENDS_KEY, JSON.stringify(friends));
 }
 
 export function loadGuestStreaks(): StreakData | null {
@@ -159,11 +167,7 @@ export function loadGuestStreaks(): StreakData | null {
 }
 
 export function saveGuestStreaks(streaks: StreakData): void {
-  try {
-    localStorage.setItem(GUEST_STREAKS_KEY, JSON.stringify(streaks));
-  } catch {
-    // Ignore storage quota errors
-  }
+  safeSetItem(GUEST_STREAKS_KEY, JSON.stringify(streaks));
 }
 
 export function loadLovePreferences(): LovePreferences {
@@ -196,11 +200,7 @@ export function loadLovePreferences(): LovePreferences {
 }
 
 export function saveLovePreferences(prefs: LovePreferences): void {
-  try {
-    localStorage.setItem(LOVE_PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    // Ignore storage quota errors
-  }
+  safeSetItem(LOVE_PREFS_KEY, JSON.stringify(prefs));
 }
 
 export function getCachedRoast(
@@ -214,7 +214,9 @@ export function getCachedRoast(
     if (
       parsed.dateKey === dateKey &&
       parsed.chartSignature === chartSignature &&
-      parsed.roast
+      parsed.roast &&
+      parsed.roast.cosmic_win &&
+      parsed.roast.cosmic_watchout
     ) {
       return parsed;
     }
@@ -225,11 +227,7 @@ export function getCachedRoast(
 }
 
 export function saveCachedRoast(entry: CachedRoast): void {
-  try {
-    localStorage.setItem(ROAST_CACHE_KEY, JSON.stringify(entry));
-  } catch {
-    // Ignore storage quota errors
-  }
+  safeSetItem(ROAST_CACHE_KEY, JSON.stringify(entry));
 }
 
 export function getCachedDailyVibe(
@@ -254,11 +252,7 @@ export function getCachedDailyVibe(
 }
 
 export function saveCachedDailyVibe(entry: CachedDailyVibe): void {
-  try {
-    localStorage.setItem(VIBE_CACHE_KEY, JSON.stringify(entry));
-  } catch {
-    // Ignore storage quota errors
-  }
+  safeSetItem(VIBE_CACHE_KEY, JSON.stringify(entry));
 }
 
 export function getCachedDailyCelebrity(
@@ -283,11 +277,7 @@ export function getCachedDailyCelebrity(
 }
 
 export function saveCachedDailyCelebrity(entry: CachedDailyCelebrity): void {
-  try {
-    localStorage.setItem(CELEBRITY_CACHE_KEY, JSON.stringify(entry));
-  } catch {
-    // Ignore storage quota errors
-  }
+  safeSetItem(CELEBRITY_CACHE_KEY, JSON.stringify(entry));
 }
 
 export function getCachedDailySong(
@@ -313,11 +303,7 @@ export function getCachedDailySong(
 }
 
 export function saveCachedDailySong(entry: CachedDailySong): void {
-  try {
-    localStorage.setItem(SONG_CACHE_KEY, JSON.stringify(entry));
-  } catch {
-    // Ignore storage quota errors
-  }
+  safeSetItem(SONG_CACHE_KEY, JSON.stringify(entry));
 }
 
 export function getCachedLoveLife(
@@ -344,10 +330,14 @@ export function getCachedLoveLife(
 }
 
 export function saveCachedLoveLife(entry: CachedLoveLife): void {
+  safeSetItem(LOVE_CACHE_KEY, JSON.stringify(entry));
+}
+
+export function clearLoveLifeCache(): void {
   try {
-    localStorage.setItem(LOVE_CACHE_KEY, JSON.stringify(entry));
+    localStorage.removeItem(LOVE_CACHE_KEY);
   } catch {
-    // Ignore storage quota errors
+    // Ignore storage errors
   }
 }
 
@@ -367,20 +357,34 @@ export function loadAudioPrefs(): { volume: number; muted: boolean } {
 }
 
 export function saveAudioPrefs(prefs: { volume: number; muted: boolean }): void {
+  safeSetItem(AUDIO_PREFS_KEY, JSON.stringify(prefs));
+}
+
+export function loadDismissedNotificationIds(): string[] {
   try {
-    localStorage.setItem(AUDIO_PREFS_KEY, JSON.stringify(prefs));
+    const raw = localStorage.getItem(DISMISSED_NOTIFS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string").slice(-100)
+      : [];
   } catch {
-    // Ignore storage errors
+    return [];
   }
+}
+
+export function saveDismissedNotificationIds(ids: string[]): void {
+  safeSetItem(
+    DISMISSED_NOTIFS_KEY,
+    JSON.stringify([...new Set(ids)].slice(-100))
+  );
 }
 
 export function clearAllDailyCaches(): void {
   try {
-    localStorage.removeItem(ROAST_CACHE_KEY);
-    localStorage.removeItem(VIBE_CACHE_KEY);
-    localStorage.removeItem(LOVE_CACHE_KEY);
-    localStorage.removeItem(CELEBRITY_CACHE_KEY);
-    localStorage.removeItem(SONG_CACHE_KEY);
+    for (const key of DAILY_CACHE_KEYS) {
+      localStorage.removeItem(key);
+    }
   } catch {
     // Ignore storage errors
   }

@@ -51,13 +51,13 @@ export class ErrorBoundary extends Component<
       return (
         <main className="cosmic-stage min-h-dvh-safe w-full flex items-center justify-center p-5">
           <div className="w-[460px] max-w-[calc(100vw-24px)] rounded-[28px] widget-card p-6 sm:p-8 text-center space-y-4">
-            <span className="inline-block font-arcade text-xs font-bold uppercase tracking-wider text-[#ff7be2]">
+            <span className="inline-block font-arcade text-xs font-bold uppercase tracking-wider text-accent-pink">
               ✦ COSMIC INTERFERENCE
             </span>
-            <h1 className="font-display text-[24px] font-extrabold text-white leading-tight">
+            <h1 className="font-display text-[24px] font-extrabold text-ink leading-tight">
               Something went sideways
             </h1>
-            <p className="text-[14.5px] font-medium text-[#dcd1fc] leading-relaxed">
+            <p className="text-[14.5px] font-medium text-ink-2 leading-relaxed">
               {this.state.message}
             </p>
             <button

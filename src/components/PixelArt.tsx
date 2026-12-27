@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { EightBallVerdict } from "../types";
 
 export function TsukiMoonIcon({
@@ -526,11 +527,11 @@ export function CosmicOrbitLoader({
       <div className="space-y-1.5 max-w-md">
         <p
           key={message}
-          className="font-display text-[20px] sm:text-[22px] font-extrabold text-white tracking-tight animate-pop-in"
+          className="font-display text-[20px] sm:text-[22px] font-extrabold text-ink tracking-tight animate-pop-in"
         >
           {message}
         </p>
-        <p className="text-xs sm:text-[13px] font-mono text-[#c5b6f0]">
+        <p className="text-xs sm:text-[13px] font-mono text-ink-muted">
           {subtext}
         </p>
       </div>
@@ -538,17 +539,17 @@ export function CosmicOrbitLoader({
   );
 }
 
-export function CosmicBackdrop() {
+export const CosmicBackdrop = memo(function CosmicBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+      className="pointer-events-none fixed inset-0 overflow-hidden z-0 [contain:strict]"
     >
-      {/* Drifting Cosmic Aurora Glows (Refracted through Liquid Glass panes) */}
-      <div className="absolute -top-24 -left-24 h-[480px] w-[480px] rounded-full bg-[#ff4fd8]/20 blur-[105px] animate-nebula-a" />
-      <div className="absolute -bottom-28 -right-20 h-[520px] w-[520px] rounded-full bg-[#38f9ff]/20 blur-[110px] animate-nebula-b" />
-      <div className="absolute top-[36%] left-[42%] h-[360px] w-[360px] rounded-full bg-[#a855f7]/16 blur-[115px] animate-nebula-a" />
-      <div className="absolute top-[14%] right-[24%] h-[280px] w-[280px] rounded-full bg-[#c8ff2e]/10 blur-[105px] animate-nebula-b" />
+      {/* Drifting Cosmic Aurora Glows (Lightweight radial gradients, zero per-frame Gaussian blur cost) */}
+      <div className="absolute -top-36 -left-36 h-[640px] w-[640px] rounded-full aurora-blob-pink animate-nebula-a" />
+      <div className="absolute -bottom-40 -right-32 h-[680px] w-[680px] rounded-full aurora-blob-cyan animate-nebula-b" />
+      <div className="absolute top-[30%] left-[36%] h-[520px] w-[520px] rounded-full aurora-blob-violet animate-nebula-a" />
+      <div className="absolute top-[8%] right-[18%] h-[420px] w-[420px] rounded-full aurora-blob-lime animate-nebula-b" />
 
       {/* Rotating Celestial Astrolabe Rings (Large Subtle Motion Graphic) */}
       <svg
@@ -605,10 +606,8 @@ export function CosmicBackdrop() {
         <circle cx="345" cy="220" r="4" fill="#ffe45e" />
       </svg>
 
-      {/* Animated Shooting Pixel Comets */}
+      {/* Single Subtle Shooting Pixel Comet */}
       <div className="absolute top-[12%] left-[10%] h-[3px] w-24 bg-gradient-to-r from-transparent via-[#38f9ff] to-[#ffffff] animate-meteor" />
-      <div className="absolute top-[28%] left-[55%] h-[3px] w-28 bg-gradient-to-r from-transparent via-[#ff4fd8] to-[#ffe45e] animate-meteor-delayed" />
-      <div className="absolute top-[18%] right-[12%] h-[3px] w-24 bg-gradient-to-r from-transparent via-[#c8ff2e] to-[#ffffff] animate-meteor-alt" />
 
       {/* Orbiting Pixel Saturn */}
       <svg
@@ -705,7 +704,7 @@ export function CosmicBackdrop() {
       />
     </div>
   );
-}
+});
 
 export function FriendsPixelIcon({
   className = "",

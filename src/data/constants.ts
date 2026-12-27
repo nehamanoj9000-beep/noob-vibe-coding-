@@ -114,12 +114,14 @@ export const EIGHTBALL_PROMPT_TIERS: Array<{
 }> = [
   {
     label: "LVL 1 · MILD",
-    colorClass: "bg-[#38f9ff]/20 text-[#38f9ff] border-[#38f9ff]/50",
+    colorClass:
+      "bg-[#0369a1]/12 dark:bg-[#38f9ff]/20 text-accent-cyan border-[#0369a1]/40 dark:border-[#38f9ff]/50",
     prompts: EIGHTBALL_QUICK_PROMPTS,
   },
   {
     label: "LVL 2 · PETTY",
-    colorClass: "bg-[#c8ff2e]/20 text-[#c8ff2e] border-[#c8ff2e]/50",
+    colorClass:
+      "bg-[#4d9900]/12 dark:bg-[#c8ff2e]/20 text-accent-lime border-[#4d9900]/40 dark:border-[#c8ff2e]/50",
     prompts: [
       "Should I leave them on read for 6 hours just to build character?",
       "Should I post a suspiciously hot selfie knowing my ex's friend watches?",
@@ -131,7 +133,8 @@ export const EIGHTBALL_PROMPT_TIERS: Array<{
   },
   {
     label: "LVL 3 · UNHINGED",
-    colorClass: "bg-[#ffe45e]/20 text-[#ffe45e] border-[#ffe45e]/50",
+    colorClass:
+      "bg-[#a16207]/12 dark:bg-[#ffe45e]/20 text-accent-yellow border-[#a16207]/40 dark:border-[#ffe45e]/50",
     prompts: [
       "Should I text my situationship 'we need to talk' then turn my phone off for 45 mins?",
       "Should I fake a frozen Zoom screen while making dead eye contact?",
@@ -143,7 +146,8 @@ export const EIGHTBALL_PROMPT_TIERS: Array<{
   },
   {
     label: "LVL 4 · MENACE",
-    colorClass: "bg-[#ff9f1c]/20 text-[#ff9f1c] border-[#ff9f1c]/50",
+    colorClass:
+      "bg-[#c2410c]/12 dark:bg-[#ff9f1c]/20 text-accent-amber border-[#c2410c]/40 dark:border-[#ff9f1c]/50",
     prompts: [
       "Should I like their ex's 2019 beach photo at 2:14 AM and never explain?",
       "Should I book a one-way flight to Lisbon before checking my bank account?",
@@ -155,7 +159,8 @@ export const EIGHTBALL_PROMPT_TIERS: Array<{
   },
   {
     label: "LVL 5 · DIABOLICAL",
-    colorClass: "bg-[#ff4fd8]/20 text-[#ff4fd8] border-[#ff4fd8]/60",
+    colorClass:
+      "bg-[#be185d]/12 dark:bg-[#ff4fd8]/20 text-accent-pink border-[#be185d]/45 dark:border-[#ff4fd8]/60",
     prompts: [
       "Should I make a burner LinkedIn just to endorse my rival for 'Microsoft Paint'?",
       "Should I Venmo my ex $0.01 on their birthday with the memo 'keep the change'?",
@@ -167,7 +172,8 @@ export const EIGHTBALL_PROMPT_TIERS: Array<{
   },
   {
     label: "LVL 6 · SUPERVILLAIN",
-    colorClass: "bg-[#ff2a55]/25 text-[#ff7092] border-[#ff2a55]/70",
+    colorClass:
+      "bg-[#be123c]/14 dark:bg-[#ff2a55]/25 text-accent-rose border-[#be123c]/50 dark:border-[#ff2a55]/70",
     prompts: [
       "Should I buy my nemesis's full-name domain and redirect it to a wet pigeon?",
       "Should I show up to casual coffee in velvet black-tie with a locked briefcase?",

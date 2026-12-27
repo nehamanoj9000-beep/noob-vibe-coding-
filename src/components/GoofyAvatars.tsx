@@ -377,7 +377,7 @@ export function UserAvatar({
   return (
     <div
       style={{ width: size, height: size }}
-      className={`relative shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-gradient-to-br ${meta.bgClass} flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] ${className}`}
+      className={`relative shrink-0 overflow-hidden rounded-2xl border border-edge-strong bg-gradient-to-br ${meta.bgClass} flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] ${className}`}
     >
       {showUpload ? (
         <img

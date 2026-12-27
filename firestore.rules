@@ -347,6 +347,7 @@ service cloud.firestore {
           'source',
           'friendCode',
           'friendUid',
+          'friendRequestId',
           'name',
           'relationshipTag',
           'avatarType',
@@ -365,7 +366,6 @@ service cloud.firestore {
         && data.id.size() <= 64
         && data.id == friendId
         && isValidId(data.ownerUid)
-        && data.ownerUid == request.auth.uid
         && data.ownerUid == userId
         && data.source is string
         && data.source.size() <= 12
@@ -385,6 +385,14 @@ service cloud.firestore {
               (data.source == 'manual' && data.friendUid == '')
               || (data.source == 'code' && (data.friendUid == '' || isValidId(data.friendUid)))
             )
+          )
+        )
+        && (
+          !('friendRequestId' in data)
+          || (
+            data.friendRequestId is string
+            && data.friendRequestId.size() <= 64
+            && (data.friendRequestId == '' || isValidId(data.friendRequestId))
           )
         )
         && data.name is string
@@ -413,6 +421,7 @@ service cloud.firestore {
     function isFriendUpdateAction() {
       return incoming().diff(existing()).affectedKeys().hasOnly([
         'friendUid',
+        'friendRequestId',
         'name',
         'relationshipTag',
         'avatarType',
@@ -426,6 +435,217 @@ service cloud.firestore {
         'risingDegree',
         'updatedAt'
       ]);
+    }
+
+    // Pillar 7: Strictly-gated atomic mirror friend creation when recipient approves sender's pending FriendRequest
+    function isApprovedFriendMirrorCreate(userId, friendId) {
+      return request.auth.uid != userId
+        && incoming().source == 'code'
+        && incoming().ownerUid == userId
+        && ('friendUid' in incoming())
+        && incoming().friendUid == request.auth.uid
+        && friendId == friendDocId(incoming().friendCode)
+        && ('friendRequestId' in incoming())
+        && isValidId(incoming().friendRequestId)
+        && incoming().friendRequestId.size() <= 64
+        && exists(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId))
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.status == 'pending'
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.senderUid == userId
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.recipientUid == request.auth.uid
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.recipientFriendCode == incoming().friendCode
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.senderRelationshipTag == incoming().relationshipTag
+        && getAfter(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.status == 'accepted';
+    }
+
+    // Pillar 7: Strictly-gated atomic mirror friend refresh when recipient approves sender's pending FriendRequest and a prior doc exists
+    function isApprovedFriendMirrorUpdate(userId, friendId) {
+      return request.auth.uid != userId
+        && existing().source == 'code'
+        && incoming().source == 'code'
+        && existing().friendCode == incoming().friendCode
+        && incoming().ownerUid == userId
+        && ('friendUid' in incoming())
+        && incoming().friendUid == request.auth.uid
+        && friendId == friendDocId(incoming().friendCode)
+        && ('friendRequestId' in incoming())
+        && isValidId(incoming().friendRequestId)
+        && incoming().friendRequestId.size() <= 64
+        && exists(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId))
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.status == 'pending'
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.senderUid == userId
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.recipientUid == request.auth.uid
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.recipientFriendCode == incoming().friendCode
+        && get(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.senderRelationshipTag == incoming().relationshipTag
+        && getAfter(/databases/$(database)/documents/friendRequests/$(incoming().friendRequestId)).data.status == 'accepted';
+    }
+
+    // Pillar 2: Standalone Validation Blueprint for FriendRequest
+    function isValidFriendRequest(data, requestId) {
+      return data.keys().hasAll([
+          'id',
+          'senderUid',
+          'senderFriendCode',
+          'senderName',
+          'senderAvatarType',
+          'senderAvatarIconId',
+          'senderAvatarDataUrl',
+          'senderSunSign',
+          'senderMoonSign',
+          'senderRisingSign',
+          'senderSunDegree',
+          'senderMoonDegree',
+          'senderRisingDegree',
+          'senderRelationshipTag',
+          'recipientUid',
+          'recipientFriendCode',
+          'recipientName',
+          'recipientAvatarType',
+          'recipientAvatarIconId',
+          'recipientAvatarDataUrl',
+          'recipientSunSign',
+          'recipientMoonSign',
+          'recipientRisingSign',
+          'recipientSunDegree',
+          'recipientMoonDegree',
+          'recipientRisingDegree',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'senderUid',
+          'senderFriendCode',
+          'senderName',
+          'senderAvatarType',
+          'senderAvatarIconId',
+          'senderAvatarDataUrl',
+          'senderSunSign',
+          'senderMoonSign',
+          'senderRisingSign',
+          'senderSunDegree',
+          'senderMoonDegree',
+          'senderRisingDegree',
+          'senderRelationshipTag',
+          'recipientUid',
+          'recipientFriendCode',
+          'recipientName',
+          'recipientAvatarType',
+          'recipientAvatarIconId',
+          'recipientAvatarDataUrl',
+          'recipientSunSign',
+          'recipientMoonSign',
+          'recipientRisingSign',
+          'recipientSunDegree',
+          'recipientMoonDegree',
+          'recipientRisingDegree',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id.size() <= 64
+        && data.id == requestId
+        && isValidId(data.senderUid)
+        && isValidId(data.recipientUid)
+        && data.senderUid != data.recipientUid
+        && (data.senderUid == request.auth.uid || data.recipientUid == request.auth.uid)
+        && isValidFriendCode(data.senderFriendCode)
+        && isValidFriendCode(data.recipientFriendCode)
+        && data.senderFriendCode != data.recipientFriendCode
+        && data.senderName is string
+        && data.senderName.size() >= 1
+        && data.senderName.size() <= 40
+        && isValidAvatarType(data.senderAvatarType)
+        && isValidAvatarIconId(data.senderAvatarIconId)
+        && isValidAvatarDataUrl(data.senderAvatarDataUrl, data.senderAvatarType)
+        && isValidZodiacSign(data.senderSunSign)
+        && isValidZodiacSign(data.senderMoonSign)
+        && isValidZodiacSign(data.senderRisingSign)
+        && data.senderSunDegree is number
+        && data.senderSunDegree >= 0
+        && data.senderSunDegree < 360
+        && data.senderMoonDegree is number
+        && data.senderMoonDegree >= 0
+        && data.senderMoonDegree < 360
+        && data.senderRisingDegree is number
+        && data.senderRisingDegree >= 0
+        && data.senderRisingDegree < 360
+        && isValidRelationshipTag(data.senderRelationshipTag)
+        && data.recipientName is string
+        && data.recipientName.size() >= 1
+        && data.recipientName.size() <= 40
+        && isValidAvatarType(data.recipientAvatarType)
+        && isValidAvatarIconId(data.recipientAvatarIconId)
+        && isValidAvatarDataUrl(data.recipientAvatarDataUrl, data.recipientAvatarType)
+        && isValidZodiacSign(data.recipientSunSign)
+        && isValidZodiacSign(data.recipientMoonSign)
+        && isValidZodiacSign(data.recipientRisingSign)
+        && data.recipientSunDegree is number
+        && data.recipientSunDegree >= 0
+        && data.recipientSunDegree < 360
+        && data.recipientMoonDegree is number
+        && data.recipientMoonDegree >= 0
+        && data.recipientMoonDegree < 360
+        && data.recipientRisingDegree is number
+        && data.recipientRisingDegree >= 0
+        && data.recipientRisingDegree < 360
+        && data.status is string
+        && data.status.size() <= 16
+        && data.status in ['pending', 'accepted', 'declined', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isFriendRequestImmutableUnchanged() {
+      return incoming().id == existing().id
+        && incoming().senderUid == existing().senderUid
+        && incoming().senderFriendCode == existing().senderFriendCode
+        && incoming().senderName == existing().senderName
+        && incoming().senderAvatarType == existing().senderAvatarType
+        && incoming().senderAvatarIconId == existing().senderAvatarIconId
+        && incoming().senderAvatarDataUrl == existing().senderAvatarDataUrl
+        && incoming().senderSunSign == existing().senderSunSign
+        && incoming().senderMoonSign == existing().senderMoonSign
+        && incoming().senderRisingSign == existing().senderRisingSign
+        && incoming().senderSunDegree == existing().senderSunDegree
+        && incoming().senderMoonDegree == existing().senderMoonDegree
+        && incoming().senderRisingDegree == existing().senderRisingDegree
+        && incoming().senderRelationshipTag == existing().senderRelationshipTag
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().recipientFriendCode == existing().recipientFriendCode
+        && incoming().recipientName == existing().recipientName
+        && incoming().recipientAvatarType == existing().recipientAvatarType
+        && incoming().recipientAvatarIconId == existing().recipientAvatarIconId
+        && incoming().recipientAvatarDataUrl == existing().recipientAvatarDataUrl
+        && incoming().recipientSunSign == existing().recipientSunSign
+        && incoming().recipientMoonSign == existing().recipientMoonSign
+        && incoming().recipientRisingSign == existing().recipientRisingSign
+        && incoming().recipientSunDegree == existing().recipientSunDegree
+        && incoming().recipientMoonDegree == existing().recipientMoonDegree
+        && incoming().recipientRisingDegree == existing().recipientRisingDegree
+        && incoming().createdAt == existing().createdAt;
+    }
+
+    // Pillar 4 + Pillar 7: Recipient accepts and atomically updates BOTH friend lists
+    function isFriendRequestAcceptAction() {
+      return existing().status == 'pending'
+        && existing().recipientUid == request.auth.uid
+        && incoming().status == 'accepted'
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(friendDocId(existing().senderFriendCode)))
+        && existsAfter(/databases/$(database)/documents/users/$(existing().senderUid)/friends/$(friendDocId(existing().recipientFriendCode)));
+    }
+
+    function isFriendRequestDeclineAction() {
+      return existing().status == 'pending'
+        && existing().recipientUid == request.auth.uid
+        && incoming().status == 'declined';
+    }
+
+    function isFriendRequestCancelAction() {
+      return existing().status == 'pending'
+        && existing().senderUid == request.auth.uid
+        && incoming().status == 'cancelled';
     }
 
     // Pillar 2 + Pillar 5: Standalone Validation Blueprint for StreakTracker
@@ -727,7 +947,7 @@ service cloud.firestore {
         && isValidId(userId)
         && isOwner(userId);
 
-      // Pillar 1 + Pillar 8: Owner-only friends subcollection with Master Gate
+      // Pillar 1 + Pillar 7 + Pillar 8: Friends subcollection (owner + strictly-gated atomic mirror create on FriendRequest acceptance)
       match /friends/{friendId} {
         allow get: if isVerifiedUser()
           && isValidId(userId)
@@ -743,25 +963,37 @@ service cloud.firestore {
         allow create: if isVerifiedUser()
           && isValidId(userId)
           && isValidId(friendId)
-          && isOwner(userId)
           && isValidFriendConnection(incoming(), userId, friendId)
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time
-          && userDocExists(userId);
+          && userDocExists(userId)
+          && (
+            (isOwner(userId) && incoming().ownerUid == request.auth.uid)
+            || isApprovedFriendMirrorCreate(userId, friendId)
+          );
 
         allow update: if isVerifiedUser()
           && isValidId(userId)
           && isValidId(friendId)
-          && isOwner(userId)
           && isValidFriendConnection(incoming(), userId, friendId)
           && incoming().id == existing().id
           && incoming().ownerUid == existing().ownerUid
           && incoming().source == existing().source
           && incoming().friendCode == existing().friendCode
-          && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && isFriendUpdateAction()
-          && userDocExists(userId);
+          && userDocExists(userId)
+          && (
+            (
+              isOwner(userId)
+              && incoming().ownerUid == request.auth.uid
+              && incoming().createdAt == existing().createdAt
+              && isFriendUpdateAction()
+            )
+            || (
+              isApprovedFriendMirrorUpdate(userId, friendId)
+              && (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time)
+            )
+          );
 
         allow delete: if isVerifiedUser()
           && isValidId(userId)
@@ -871,6 +1103,50 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidFriendCode(friendCode)
         && existing().ownerUid == request.auth.uid;
+    }
+
+    // Pillar 4 + Pillar 7 + Pillar 8: Two-party Cosmic Friend Code requests
+    match /friendRequests/{requestId} {
+      allow get: if isVerifiedUser()
+        && isValidId(requestId)
+        && (
+          existing().senderUid == request.auth.uid
+          || existing().recipientUid == request.auth.uid
+        );
+
+      allow list: if isVerifiedUser()
+        && (
+          resource.data.senderUid == request.auth.uid
+          || resource.data.recipientUid == request.auth.uid
+        );
+
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidFriendRequest(incoming(), requestId)
+        && incoming().senderUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && userDocExists(request.auth.uid)
+        && exists(/databases/$(database)/documents/cosmicProfiles/$(incoming().senderFriendCode))
+        && get(/databases/$(database)/documents/cosmicProfiles/$(incoming().senderFriendCode)).data.ownerUid == request.auth.uid
+        && exists(/databases/$(database)/documents/cosmicProfiles/$(incoming().recipientFriendCode))
+        && get(/databases/$(database)/documents/cosmicProfiles/$(incoming().recipientFriendCode)).data.ownerUid == incoming().recipientUid;
+
+      allow update: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidFriendRequest(incoming(), requestId)
+        && isFriendRequestImmutableUnchanged()
+        && existing().status == 'pending'
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && (
+          isFriendRequestAcceptAction()
+          || isFriendRequestDeclineAction()
+          || isFriendRequestCancelAction()
+        );
+
+      allow delete: if false;
     }
 
     // Pillar 4 + Pillar 7 + Pillar 8: Two-party weekly streak rescue requests

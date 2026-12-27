@@ -85,6 +85,7 @@ export interface FriendProfile {
   source: "code" | "manual";
   friendCode: string;
   friendUid?: string;
+  friendRequestId?: string;
   name: string;
   relationshipTag: RelationshipTag;
   avatarType: AvatarType;
@@ -96,6 +97,43 @@ export interface FriendProfile {
   sunDegree: number;
   moonDegree: number;
   risingDegree: number;
+}
+
+export type FriendRequestStatus =
+  | "pending"
+  | "accepted"
+  | "declined"
+  | "cancelled";
+
+export interface FriendRequest {
+  id: string;
+  senderUid: string;
+  senderFriendCode: string;
+  senderName: string;
+  senderAvatarType: AvatarType;
+  senderAvatarIconId: GoofyAvatarId;
+  senderAvatarDataUrl: string;
+  senderSunSign: ZodiacSign;
+  senderMoonSign: ZodiacSign;
+  senderRisingSign: ZodiacSign;
+  senderSunDegree: number;
+  senderMoonDegree: number;
+  senderRisingDegree: number;
+  senderRelationshipTag: RelationshipTag;
+  recipientUid: string;
+  recipientFriendCode: string;
+  recipientName: string;
+  recipientAvatarType: AvatarType;
+  recipientAvatarIconId: GoofyAvatarId;
+  recipientAvatarDataUrl: string;
+  recipientSunSign: ZodiacSign;
+  recipientMoonSign: ZodiacSign;
+  recipientRisingSign: ZodiacSign;
+  recipientSunDegree: number;
+  recipientMoonDegree: number;
+  recipientRisingDegree: number;
+  status: FriendRequestStatus;
+  createdAtMs: number;
 }
 
 export interface FriendVibeReading {

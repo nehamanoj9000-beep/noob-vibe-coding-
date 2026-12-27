@@ -20,11 +20,11 @@ export function RelicAssemblerArt({
   className = "",
 }: RelicAssemblerArtProps) {
   const layerStyle = (partNumber: number) => ({
-    opacity: partsCollected >= partNumber ? 1 : 0.16,
+    opacity: partsCollected >= partNumber ? 1 : 0.24,
     filter:
       partsCollected >= partNumber
         ? "none"
-        : "saturate(0.15) brightness(1.4)",
+        : "saturate(0.12) contrast(0.85)",
     transition: "opacity 260ms ease, filter 260ms ease",
   });
 

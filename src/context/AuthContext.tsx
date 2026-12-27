@@ -26,29 +26,37 @@ import {
 } from "../lib/storage";
 import { recordTodayCheckIn } from "../lib/streaks";
 import {
+  approveFriendRequest,
   approveStreakRescueRequest,
   buildEmptyQuota,
+  cancelFriendRequest,
   cancelStreakRescueRequest,
   claimApprovedStreakRescue,
+  createFriendRequest,
   createStreakRescueRequest,
+  declineFriendRequest,
   declineStreakRescueRequest,
   deleteFriendFromAccount,
   fetchStreakTracker,
   fetchUserAccountData,
-  fetchUserFriends,
   fetchWeeklyRestoreQuota,
   lookupCosmicFriendByCode,
   saveFriendToAccount,
   saveLovePreferencesToAccount,
   saveStreakTracker,
   saveUserChartToAccount,
+  subscribeIncomingFriendRequests,
   subscribeIncomingRescueRequests,
+  subscribeOutgoingFriendRequests,
   subscribeOutgoingRescueRequests,
+  subscribeUserFriends,
   updateFriendTagInAccount,
+  upsertCosmicPublicCard,
   type PublicFriendLookupResult,
 } from "../lib/userAccount";
 import type {
   FriendProfile,
+  FriendRequest,
   LovePreferences,
   RelationshipTag,
   StreakData,
@@ -73,6 +81,8 @@ interface AuthContextValue {
   friendsLoading: boolean;
   streakData: StreakData;
   streakCheckedInThisSession: boolean;
+  incomingFriendRequests: FriendRequest[];
+  outgoingFriendRequests: FriendRequest[];
   incomingRescueRequests: StreakRescueRequest[];
   outgoingRescueRequests: StreakRescueRequest[];
   restoreQuota: StreakRestoreQuota;
@@ -95,6 +105,16 @@ interface AuthContextValue {
   lookupFriendByCode: (
     code: string
   ) => Promise<PublicFriendLookupResult | null>;
+  sendFriendCodeRequest: (params: {
+    recipient: PublicFriendLookupResult;
+    relationshipTag: RelationshipTag;
+  }) => Promise<FriendRequest>;
+  acceptFriendCodeRequest: (
+    request: FriendRequest,
+    recipientTag?: RelationshipTag
+  ) => Promise<void>;
+  declineFriendCodeRequest: (requestId: string) => Promise<void>;
+  cancelFriendCodeRequest: (requestId: string) => Promise<void>;
   ensureDailyStreakCheckIn: () => Promise<void>;
   sendStreakRescueRequest: (params: {
     friend: FriendProfile;
@@ -157,6 +177,12 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   );
   const [streakCheckedInThisSession, setStreakCheckedInThisSession] =
     useState(false);
+  const [incomingFriendRequests, setIncomingFriendRequests] = useState<
+    FriendRequest[]
+  >([]);
+  const [outgoingFriendRequests, setOutgoingFriendRequests] = useState<
+    FriendRequest[]
+  >([]);
   const [incomingRescueRequests, setIncomingRescueRequests] = useState<
     StreakRescueRequest[]
   >([]);
@@ -170,14 +196,11 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   const streakCheckedUidRef = useRef<string | null>(null);
 
   const hydrateCloudExtras = useCallback(async (uid: string) => {
-    setFriendsLoading(true);
     try {
-      const [cloudFriends, cloudStreak, cloudQuota] = await Promise.all([
-        fetchUserFriends(uid),
+      const [cloudStreak, cloudQuota] = await Promise.all([
         fetchStreakTracker(uid),
         fetchWeeklyRestoreQuota(uid),
       ]);
-      setFriends(cloudFriends);
       setRestoreQuota(cloudQuota);
 
       const todayKey = getTodayKey();
@@ -195,16 +218,17 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
         }
       }
     } catch (err) {
-      console.error("Failed hydrating friends or streaks:", err);
-    } finally {
-      setFriendsLoading(false);
+      console.error("Failed hydrating streaks or restore quota:", err);
     }
   }, []);
 
-  // Attach bounded real-time listeners for streak rescue requests ONLY when authenticated + onboarded
+  // Attach bounded real-time listeners for friends, friend requests, and streak rescues ONLY when authenticated + onboarded
   const activeUid = user?.uid ?? null;
   useEffect(() => {
     if (!authReady || !activeUid || !hasCloudProfile) {
+      setFriendsLoading(false);
+      setIncomingFriendRequests([]);
+      setOutgoingFriendRequests([]);
       setIncomingRescueRequests([]);
       setOutgoingRescueRequests([]);
       if (!activeUid) {
@@ -213,6 +237,25 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    setFriendsLoading(true);
+    const unsubFriends = subscribeUserFriends(
+      activeUid,
+      (liveFriends) => {
+        setFriends(liveFriends);
+        setFriendsLoading(false);
+      },
+      () => {
+        setFriendsLoading(false);
+      }
+    );
+    const unsubIncomingFr = subscribeIncomingFriendRequests(
+      activeUid,
+      setIncomingFriendRequests
+    );
+    const unsubOutgoingFr = subscribeOutgoingFriendRequests(
+      activeUid,
+      setOutgoingFriendRequests
+    );
     const unsubIncoming = subscribeIncomingRescueRequests(
       activeUid,
       setIncomingRescueRequests
@@ -223,6 +266,9 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     );
 
     return () => {
+      unsubFriends();
+      unsubIncomingFr();
+      unsubOutgoingFr();
       unsubIncoming();
       unsubOutgoing();
     };
@@ -240,6 +286,8 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
         setHasCloudProfile(false);
         setFriends(loadGuestFriends());
         setStreakData(loadGuestStreaks() ?? EMPTY_STREAK);
+        setIncomingFriendRequests([]);
+        setOutgoingFriendRequests([]);
         setIncomingRescueRequests([]);
         setOutgoingRescueRequests([]);
         setRestoreQuota(buildEmptyQuota());
@@ -277,6 +325,9 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
               } catch (backfillErr) {
                 console.error("Legacy profile backfill skipped:", backfillErr);
               }
+            } else {
+              // Ensure PII-free public Friend Code card is always reachable by friends
+              void upsertCosmicPublicCard(nextUser.uid, data.profile);
             }
             if (active) {
               await hydrateCloudExtras(nextUser.uid);
@@ -336,6 +387,8 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
           } catch (backfillErr) {
             console.error("Backfill error:", backfillErr);
           }
+        } else {
+          void upsertCosmicPublicCard(signedInUser.uid, data.profile);
         }
         setSavedProfile(finalProfile);
         await hydrateCloudExtras(signedInUser.uid);
@@ -515,6 +568,64 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
+  const sendFriendCodeRequest = useCallback(
+    async (params: {
+      recipient: PublicFriendLookupResult;
+      relationshipTag: RelationshipTag;
+    }): Promise<FriendRequest> => {
+      const targetUser = user ?? auth.currentUser;
+      if (!targetUser || !hasCloudProfile || !savedProfile) {
+        throw new Error(
+          "Sign in with Google on My Chart to send friend requests by Cosmic Code."
+        );
+      }
+      return createFriendRequest({
+        senderUid: targetUser.uid,
+        senderProfile: savedProfile,
+        recipient: params.recipient,
+        relationshipTag: params.relationshipTag,
+      });
+    },
+    [user, hasCloudProfile, savedProfile]
+  );
+
+  const acceptFriendCodeRequest = useCallback(
+    async (
+      request: FriendRequest,
+      recipientTag: RelationshipTag = "Bestie"
+    ): Promise<void> => {
+      const targetUser = user ?? auth.currentUser;
+      if (!targetUser || !hasCloudProfile || !savedProfile) {
+        throw new Error("Sign in to approve friend requests.");
+      }
+      await approveFriendRequest({
+        recipientUid: targetUser.uid,
+        recipientProfile: savedProfile,
+        request,
+        recipientTag,
+      });
+    },
+    [user, hasCloudProfile, savedProfile]
+  );
+
+  const declineFriendCodeRequest = useCallback(
+    async (requestId: string): Promise<void> => {
+      const targetUser = user ?? auth.currentUser;
+      if (!targetUser || !hasCloudProfile) return;
+      await declineFriendRequest(requestId);
+    },
+    [user, hasCloudProfile]
+  );
+
+  const cancelFriendCodeRequest = useCallback(
+    async (requestId: string): Promise<void> => {
+      const targetUser = user ?? auth.currentUser;
+      if (!targetUser || !hasCloudProfile) return;
+      await cancelFriendRequest(requestId);
+    },
+    [user, hasCloudProfile]
+  );
+
   const sendStreakRescueRequest = useCallback(
     async (params: {
       friend: FriendProfile;
@@ -599,6 +710,8 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
         friendsLoading,
         streakData,
         streakCheckedInThisSession,
+        incomingFriendRequests,
+        outgoingFriendRequests,
         incomingRescueRequests,
         outgoingRescueRequests,
         restoreQuota,
@@ -612,6 +725,10 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
         updateFriendTag,
         removeFriend,
         lookupFriendByCode,
+        sendFriendCodeRequest,
+        acceptFriendCodeRequest,
+        declineFriendCodeRequest,
+        cancelFriendCodeRequest,
         ensureDailyStreakCheckIn,
         sendStreakRescueRequest,
         approveFriendRescue,

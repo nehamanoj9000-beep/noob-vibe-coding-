@@ -69,54 +69,51 @@ function signDistance(a: ZodiacSign, b: ZodiacSign): number {
 function describeAspect(dist: number): { label: string; bonus: number } {
   switch (dist) {
     case 0:
-      return { label: "Mirror Conjunction (same brain cell)", bonus: 16 };
+      return { label: "Conjunction", bonus: 16 };
     case 2:
-      return { label: "Sparkly Sextile (effortless banter)", bonus: 15 };
+      return { label: "Sextile", bonus: 15 };
     case 4:
-      return { label: "Golden Trine (telepathic flow)", bonus: 19 };
+      return { label: "Trine", bonus: 19 };
     case 6:
-      return { label: "Magnetic Opposition (iconic tension)", bonus: 13 };
+      return { label: "Opposition", bonus: 13 };
     case 3:
-      return { label: "Spicy Square (chaotic comedy)", bonus: 10 };
+      return { label: "Square", bonus: 10 };
     default:
-      return { label: "Wildcard Quincunx (unpredictable plot twist)", bonus: 12 };
+      return { label: "Quincunx", bonus: 12 };
   }
 }
 
 const ARCHETYPES_HIGH = [
   "Telepathic Menaces",
-  "Main Character Co-Stars",
   "Certified Enablers",
-  "Unstoppable Chaos Syndicate",
-  "Two Halves of One Bad Idea",
-  "Cosmic Soul-Sibling Energy",
+  "Same Brain Cell",
+  "Chaos Syndicate",
+  "Co-Stars",
 ];
 
 const ARCHETYPES_MID = [
-  "Sweet & Spicy Plot Twist",
-  "Chaotic Good Alliance",
-  "Debate Club Besties",
-  "Low-Key Obsessed Duo",
-  "Drama-Free (Until 11 PM)",
-  "High-Voltage Wildcards",
+  "Sweet & Spicy",
+  "Chaotic Good",
+  "Debate Club",
+  "Low-Key Obsessed",
+  "Wildcard Duo",
 ];
 
 const ARCHETYPES_SPICY = [
-  "Nuclear Side-Eye Duo",
-  "Frenemies With Benefits (Snacks)",
-  "Roast Battle Champions",
-  "Unfiltered Truth Bombers",
-  "Mutual Delusion Support Group",
+  "Nuclear Side-Eye",
+  "Roast Champions",
+  "No-Filter Alliance",
+  "Mutual Delusion",
 ];
 
 const TAG_FLAVOR: Record<RelationshipTag, string> = {
-  Bestie: "bestie-level telepathy",
+  Bestie: "bestie telepathy",
   "Chaos Twin": "double-trouble chaos",
-  Crush: "unreasonably cinematic tension",
-  Situationship: "delightfully confusing mixed signals",
-  "Work Wife": "secret Teams-chat alliance",
-  Sibling: "lifelong roast-and-defend energy",
-  Roommate: "kitchen-counter midnight debrief energy",
+  Crush: "cinematic tension",
+  Situationship: "chaotic mixed signals",
+  "Work Wife": "secret work-chat alliance",
+  Sibling: "roast-and-defend energy",
+  Roommate: "midnight kitchen debriefs",
 };
 
 export function generateFriendVibeReading(
@@ -125,8 +122,8 @@ export function generateFriendVibeReading(
   dateKey: string,
   rerollNonce = 0
 ): FriendVibeReading {
-  const myName = me.name.trim() || `${me.sunSign} Main`;
-  const friendName = friend.name.trim() || `${friend.sunSign} Bestie`;
+  const myName = me.name.trim() || me.sunSign;
+  const friendName = friend.name.trim() || friend.sunSign;
 
   const mySunEl = SIGN_ELEMENTS[me.sunSign];
   const myMoonEl = SIGN_ELEMENTS[me.moonSign];
@@ -144,8 +141,7 @@ export function generateFriendVibeReading(
     `${me.sunSign}|${me.moonSign}|${me.risingSign}|${friend.sunSign}|${friend.moonSign}|${friend.risingSign}|${friend.relationshipTag}|${dateKey}|${rerollNonce}`
   );
 
-  // Transit jitter keeps daily vibe fresh each day while grounded in chart synastry
-  const dailyTransitShift = (seed % 17) - 6; // -6 .. +10
+  const dailyTransitShift = (seed % 17) - 6;
   const rawVibe =
     34 +
     elementScore(mySunEl, frSunEl) +
@@ -183,54 +179,55 @@ export function generateFriendVibeReading(
       ? pick(ARCHETYPES_MID, seed, 2)
       : pick(ARCHETYPES_SPICY, seed, 3);
 
+  // Ultra-crisp, punchy copy — easy to scan in 3 seconds
   const headlines = [
-    `${myName} × ${friendName}: Today's sky is actively funding your ${TAG_FLAVOR[friend.relationshipTag]}.`,
-    `Warning: Your ${me.sunSign} Sun + ${friendName}'s ${friend.moonSign} Moon just formed a no-filter alliance.`,
-    `Tsuki checked both charts and declared you two "${duoArchetype}" for the next 24 hours.`,
-    `${myName}'s ${me.risingSign} Rising just unlocked ${friendName}'s ${friend.sunSign} audacity.`,
-    `Zero adult supervision detected between ${myName} and ${friendName} today.`,
+    `Zero adult supervision between you two today.`,
+    `Peak ${TAG_FLAVOR[friend.relationshipTag]} — proceed with snacks.`,
+    `${me.sunSign} × ${friend.sunSign}: loud, loyal, slightly unhinged.`,
+    `Same brain cell, zero impulse control today.`,
+    `Certified ${duoArchetype.toLowerCase()} energy right now.`,
   ];
 
   const readings = [
-    `With your ${me.sunSign} Sun linking to ${friendName}'s ${friend.sunSign} Sun via a ${sunAspect.label.toLowerCase()}, today's vibe is loud, weirdly accurate, and dangerously validating. Your ${me.moonSign} Moon senses what ${friendName}'s ${friend.moonSign} Moon is thinking before they even finish typing the three dots. Lean into ${TAG_FLAVOR[friend.relationshipTag]} — just don't make any irreversible haircut or impulse-flight decisions before dinner.`,
-    `Today's transits spotlight the bridge between your ${me.moonSign} Moon and ${friendName}'s ${friend.risingSign} Rising. That means one casual "guess what" text between ${myName} and ${friendName} will immediately spiral into a 45-minute voice-note documentary. Your ${mySunEl}-${frSunEl} chemistry is running hot right now, making you the single best hype squad in the galaxy.`,
-    `Honestly, Tsuki had to double-check this synastry: ${myName}'s ${me.risingSign} Rising and ${friendName}'s ${friend.moonSign} Moon are practically finishing each other's side-eyes today. Even if you two disagree on the small stuff, your ${moonAspect.label.toLowerCase()} keeps the loyalty locked at 100%. Expect an unhinged inside joke to spawn before midnight.`,
-    `Your ${me.sunSign} Sun brings the spark while ${friendName}'s ${friend.sunSign} Sun brings the plot twist. Today's planetary weather turns ordinary errands into a full comedy special whenever you two link up. ${friendName} secretly needs your ${me.moonSign} Moon perspective right now, even if their ${friend.risingSign} Rising pretends they have it all figured out.`,
+    `Your ${me.sunSign} Sun and ${friendName}'s ${friend.sunSign} Sun click fast today. One quick text turns into an hour-long debrief.`,
+    `Your ${me.moonSign} Moon reads ${friendName} before they finish typing. Great day to link up — terrible day for impulse buys.`,
+    `${mySunEl} meets ${frSunEl}: instant banter, 100% loyalty, and at least one diabolical inside joke before tonight.`,
+    `${friendName} brings the plot twist; you bring the verdict. Keep plans loose and let the comedy happen.`,
   ];
 
   const delusions = [
-    `Convincing yourselves you can "just grab one quick iced drink" and NOT turn it into a 4-hour debrief.`,
-    `Believing you could easily start a wildly successful podcast together by Friday.`,
-    `Thinking nobody noticed the telepathic eye-contact you two just made across the room.`,
-    `Assuming you'll both go to bed before midnight after sending "one last meme."`,
-    `Acting like your combined ${me.sunSign}/${friend.sunSign} advice isn't slightly diabolical.`,
+    `"One quick iced coffee" (actually 4 hours).`,
+    `Thinking you two should start a podcast.`,
+    `Believing nobody noticed that side-eye.`,
+    `"One last meme" at 1:30 AM.`,
+    `Acting like your joint advice is innocent.`,
   ];
 
   const whoTexts =
     (seed + risingDist) % 2 === 0
-      ? `${myName} texts first (your ${me.moonSign} Moon cannot hold onto tea for more than 11 minutes), and ${friendName} replies in 0.4 seconds with ALL CAPS.`
-      : `${friendName} texts first with a suspiciously specific screenshot, and ${myName}'s ${me.risingSign} Rising immediately enables the whole situation.`;
+      ? `${myName} texts first; ${friendName} replies in 0.4s.`
+      : `${friendName} drops a screenshot; ${myName} enables it immediately.`;
 
   const hangouts = [
-    `Overpriced snacks + people-watching + rating strangers' vibes on a 10-point scale.`,
-    `Chaotic late-night food run where nobody picks the restaurant until 35 minutes in.`,
-    `Cozy couch rot with a dramatic playlist and zero obligations.`,
-    `Window-shopping things neither of you needs while pretending you're in a movie montage.`,
-    `Voice-note exchange that accidentally exceeds the runtime of a feature film.`,
+    `Overpriced snacks + people-watching.`,
+    `Late-night food run, 35 mins deciding where.`,
+    `Couch rot + dramatic playlist.`,
+    `Window-shopping stuff you don't need.`,
+    `6-minute voice notes back and forth.`,
   ];
 
   const watchouts = [
-    `Don't let ${friendName}'s ${friend.risingSign} Rising talk you into replying to that one person from 2024.`,
-    `Watch out for mutual stubbornness around 6 PM — whoever buys the first treat automatically wins the argument.`,
-    `Avoid making overly ambitious weekend plans while caffeinated; Tsuki knows you both love cancelling last minute.`,
-    `Keep your screenshots double-checked so nobody sends tea to the exact person the tea is about.`,
+    `Don't text that 2024 ex together.`,
+    `Double-check recipients before sending screenshots.`,
+    `Skip making big plans while over-caffeinated.`,
+    `Whoever buys the first treat wins today's debate.`,
   ];
 
   const excuses = [
-    `"Sorry we were late, our ${me.moonSign} and ${friend.moonSign} Moons were in an emergency summit."`,
-    `"Blame Tsuki — ${mySunEl} + ${frSunEl} synastry legally forbids us from acting normal today."`,
-    `"It wasn't impulsive, it was a ${sunAspect.label.split(" ")[1]} transit mandate."`,
-    `"We didn't gossip, we conducted peer-reviewed cosmic research."`,
+    `"${mySunEl} × ${frSunEl} synastry made us do it."`,
+    `"Emergency ${me.moonSign}–${friend.moonSign} Moon summit."`,
+    `"It wasn't gossip, it was peer-reviewed research."`,
+    `"Blame the ${sunAspect.label.toLowerCase()} transit."`,
   ];
 
   return {
@@ -247,6 +244,6 @@ export function generateFriendVibeReading(
     watchout: pick(watchouts, seed, 8),
     cosmicExcuse: pick(excuses, seed, 9),
     elementCombo: `${mySunEl} × ${frSunEl}`,
-    aspectSummary: `Sun: ${sunAspect.label} · Moon: ${moonAspect.label}`,
+    aspectSummary: `Sun ${sunAspect.label} · Moon ${moonAspect.label}`,
   };
 }
